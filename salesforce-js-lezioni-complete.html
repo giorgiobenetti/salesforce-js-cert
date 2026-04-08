@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce JS Cert — Corso Completo</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f2ee;--s1:#ffffff;--s2:#f0ece6;--s3:#e8e3db;--border:#d6d0c8;--border2:#c4bdb2;--accent:#2d5fa8;--accent2:#b85c2a;--accent3:#2a7a4f;--text:#1a1714;--text2:#3d3830;--muted:#6b6358;--muted2:#8a8078;--code:#2d2a26;--code-bg:#f0ece4;--green:#2a7a4f;--red:#b83030;--yellow:#8a6020;--blue:#2d5fa8;--purple:#6040a8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:calc(100vh - 40px);}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
+aside{background:var(--s1);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;box-shadow:2px 0 8px rgba(0,0,0,.04);}
+aside::-webkit-scrollbar{width:4px;}aside::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sidebar-top{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);}
+.sidebar-logo{font-size:.82rem;font-weight:700;color:var(--accent);font-family:'DM Mono',monospace;}
+.sidebar-logo span{color:var(--muted);font-weight:400;}
+.section-label{font-family:'DM Mono',monospace;font-size:.55rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:.7rem 1.4rem .3rem;}
+.nav-item{display:flex;align-items:center;gap:.6rem;padding:.5rem 1.4rem;cursor:pointer;transition:all .15s;border-left:3px solid transparent;font-size:.78rem;color:var(--muted2);font-weight:600;background:transparent;border-top:none;border-right:none;border-bottom:none;width:100%;text-align:left;}
+.nav-item:hover{color:var(--text);background:var(--s2);}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:#e8eef8;}
+.nav-item .ni{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);margin-left:auto;background:var(--s3);padding:.1rem .35rem;border-radius:3px;}
+.nav-item.active .ni{color:var(--accent);background:#d0dff5;}
+.nav-sub{display:flex;align-items:center;gap:.5rem;padding:.38rem 1.4rem .38rem 2.4rem;cursor:pointer;transition:all .12s;font-size:.72rem;color:var(--muted);font-weight:400;background:transparent;border:none;width:100%;text-align:left;}
+.nav-sub:hover{color:var(--text);background:var(--s2);}
+.nav-sub.active{color:var(--accent2);font-weight:600;}
+.nav-divider{border:none;border-top:1px solid var(--border);margin:.5rem 1.4rem;}
+main{padding:2.5rem 2.5rem 6rem;max-width:880px;}
+.view{display:none;}.view.visible{display:block;animation:fi .3s ease;}
+.subview{display:none;}.subview.visible{display:block;animation:fi .25s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-family:'Lora',serif;font-size:2.2rem;font-weight:700;line-height:1.1;color:var(--text);margin-bottom:.5rem;}
+h1 em{color:var(--accent);font-style:italic;}
+h2{font-family:'Lora',serif;font-size:1.25rem;font-weight:600;color:var(--text);margin:2rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--border);}
+h3{font-family:'DM Mono',monospace;font-size:.88rem;font-weight:600;color:var(--accent2);margin:1.4rem 0 .45rem;}
+h4{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted2);margin:.8rem 0 .3rem;font-weight:600;}
+p{line-height:1.75;color:var(--text2);margin-bottom:.8rem;font-size:.97rem;}
+code{font-family:'DM Mono',monospace;font-size:.82em;background:var(--s3);padding:.12em .4em;border-radius:3px;color:var(--accent);border:1px solid var(--border);}
+strong{color:var(--text);font-weight:700;}
+.meta{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);margin-bottom:1.5rem;display:flex;gap:1.2rem;flex-wrap:wrap;}
+.cl{border-radius:8px;padding:.85rem 1rem;margin:.8rem 0;display:flex;gap:.65rem;align-items:flex-start;}
+.cl.info{background:#e8eef8;border:1px solid #b8ccee;}
+.cl.warn{background:#fdf3e0;border:1px solid #e8c880;}
+.cl.danger{background:#fde8e8;border:1px solid #e8b0b0;}
+.cl.tip{background:#e8f3ec;border:1px solid #a0cdb0;}
+.cl-icon{font-size:.95rem;margin-top:2px;flex-shrink:0;}
+.cl p{margin:0;font-size:.88rem;color:var(--text2);}
+.cb{background:var(--code-bg);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:6px;padding:1.1rem 1.3rem;margin:.9rem 0;overflow-x:auto;position:relative;}
+.cb.accent{border-left-color:var(--accent);}
+.cb.warn{border-left-color:var(--yellow);}
+.cb.danger{border-left-color:var(--red);}
+.cb pre{font-family:'DM Mono',monospace;font-size:.76rem;line-height:1.75;color:var(--code);}
+.cb-label{font-family:'DM Mono',monospace;font-size:.56rem;color:var(--muted);position:absolute;top:.45rem;right:.75rem;}
+.kw{color:#1a4a90}.fn{color:#7a4010}.st{color:#1a6a30}.cm{color:#9a9088;font-style:italic}.nm{color:#903820}.ob{color:#5030a0}.op{color:#a03030}
+.tw{overflow-x:auto;margin:.8rem 0;border-radius:6px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:.84rem;}
+th{font-family:'DM Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:.5rem .85rem;border-bottom:2px solid var(--border);text-align:left;background:var(--s2);}
+td{padding:.55rem .85rem;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:.74rem;vertical-align:top;color:var(--text2);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--s2);}
+.ta{color:var(--accent);font-weight:600}.tm{color:var(--muted2)}.ty{color:var(--accent2);font-weight:600}.tg{color:var(--green);font-weight:600}.tr{color:var(--red);font-weight:600}.tb{color:var(--blue);font-weight:600}
+.nxt{display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Mono',monospace;font-size:.72rem;padding:.55rem 1.2rem;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;transition:all .15s;margin-top:1.5rem;text-decoration:none;}
+.nxt:hover{background:#244d8a;}
+.nxt.ghost{background:transparent;border:1px solid var(--border);color:var(--muted);color:var(--text2);}
+.nxt.ghost:hover{border-color:var(--border2);background:var(--s2);}
+.btn-row{display:flex;gap:.6rem;margin-top:1.5rem;flex-wrap:wrap;}
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr;}
+  aside{position:relative;height:auto;display:flex;flex-wrap:wrap;padding:.5rem;gap:.2rem;}
+  .sidebar-top,.section-label,.nav-divider{display:none;}
+  .nav-item{border-left:none;border-bottom:3px solid transparent;padding:.4rem .7rem;font-size:.68rem;}
+  .nav-item.active{border-bottom-color:var(--accent);border-left-color:transparent;}
+  main{padding:1.2rem 1rem 4rem;}
+}
+</style>
+</head>
+<body>
+<div style="background:#ffffff;border-bottom:1px solid #d6d0c8;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:'DM Mono',monospace;font-size:.68rem;">
+  <a href="index.html" style="color:#2d5fa8;text-decoration:none;font-weight:600;">← Home</a>
+  <span style="color:#d6d0c8">|</span>
+  <a href="salesforce-js-lezioni-complete.html" style="color:#6b6358;text-decoration:none;">📚 Lezioni</a>
+  <span style="color:#d6d0c8">|</span>
+  <a href="salesforce-js-quiz-parte1.html" style="color:#6b6358;text-decoration:none;">Quiz Parte 1</a>
+  <span style="color:#d6d0c8">|</span>
+  <a href="salesforce-js-quiz-parte2.html" style="color:#6b6358;text-decoration:none;">Quiz Parte 2</a>
+</div>
+<div class="layout">
+<aside>
+  <div class="sidebar-top"><div class="sidebar-logo">JS Cert <span>/ Lezioni</span></div></div>
+  <div class="section-label">Dominio 1 · 23%</div>
+  <div class="nav-item active" onclick="showView('v01')">📦 Variables & Types <span class="ni">23%</span></div>
+  <div class="nav-sub" onclick="showSub('v01','s01a')">· var / let / const</div>
+  <div class="nav-sub" onclick="showSub('v01','s01b')">· Stringhe, Numeri, Date</div>
+  <div class="nav-sub" onclick="showSub('v01','s01c')">· Type Coercion</div>
+  <div class="nav-sub" onclick="showSub('v01','s01d')">· Truthy / Falsy</div>
+  <div class="nav-sub" onclick="showSub('v01','s01e')">· Arrays</div>
+  <div class="nav-sub" onclick="showSub('v01','s01f')">· JSON</div>
+  <hr class="nav-divider">
+  <div class="section-label">Dominio 2 · 25%</div>
+  <div class="nav-item" onclick="showView('v02')">⚙️ Objects, Functions, Classes <span class="ni">25%</span></div>
+  <div class="nav-sub" onclick="showSub('v02','s02a')">· Functions</div>
+  <div class="nav-sub" onclick="showSub('v02','s02b')">· Objects & Prototype</div>
+  <div class="nav-sub" onclick="showSub('v02','s02c')">· Classes</div>
+  <div class="nav-sub" onclick="showSub('v02','s02d')">· Modules (import/export)</div>
+  <div class="nav-sub" onclick="showSub('v02','s02e')">· Decorators</div>
+  <div class="nav-sub" onclick="showSub('v02','s02f')">· Scope, Closure, Hoisting</div>
+  <hr class="nav-divider">
+  <div class="section-label">Dominio 3 · 17%</div>
+  <div class="nav-item" onclick="showView('v03')">🌐 Browser & Events <span class="ni">17%</span></div>
+  <div class="nav-sub" onclick="showSub('v03','s03a')">· Events & Handlers</div>
+  <div class="nav-sub" onclick="showSub('v03','s03b')">· DOM Manipulation</div>
+  <div class="nav-sub" onclick="showSub('v03','s03c')">· DevTools</div>
+  <div class="nav-sub" onclick="showSub('v03','s03d')">· Browser APIs</div>
+  <hr class="nav-divider">
+  <div class="section-label">Dominio 4 · 7%</div>
+  <div class="nav-item" onclick="showView('v04')">🐛 Debugging & Errors <span class="ni">7%</span></div>
+  <hr class="nav-divider">
+  <div class="section-label">Dominio 5 · 13%</div>
+  <div class="nav-item" onclick="showView('v05')">⏱ Async Programming <span class="ni">13%</span></div>
+  <div class="nav-sub" onclick="showSub('v05','s05a')">· Callbacks & Promises</div>
+  <div class="nav-sub" onclick="showSub('v05','s05b')">· Event Loop</div>
+  <hr class="nav-divider">
+  <div class="section-label">Dominio 6 · 8%</div>
+  <div class="nav-item" onclick="showView('v06')">🖥 Node.js <span class="ni">8%</span></div>
+  <div class="nav-sub" onclick="showSub('v06','s06a')">· Node.js & http/fs</div>
+  <div class="nav-sub" onclick="showSub('v06','s06b')">· CLI & REPL</div>
+  <div class="nav-sub" onclick="showSub('v06','s06c')">· npm & Modules</div>
+  <div class="nav-sub" onclick="showSub('v06','s06d')">· Express & Frameworks</div>
+  <hr class="nav-divider">
+  <div class="section-label">Dominio 7 · 7%</div>
+  <div class="nav-item" onclick="showView('v07')">🧪 Testing <span class="ni">7%</span></div>
+</aside>
+
+<main>
+<!-- ═══════════════════════════════════════════════ -->
+<!-- DOMAIN 1: VARIABLES, TYPES & COLLECTIONS -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="view visible" id="v01">
+<div class="subview visible" id="s01a">
+<div class="meta"><span>📦 Dominio 1</span><span>⏱ 45 min</span><span>23% esame</span></div>
+<h1>Variables,<br><em>Types</em> &amp; Collections</h1>
+<p>JavaScript offre tre keyword per dichiarare variabili: <code>var</code>, <code>let</code> e <code>const</code>. La scelta giusta dipende da scope, mutabilità e hoisting.</p>
+
+<h2>var / let / const a confronto</h2>
+<div class="tw"><table>
+<tr><th>Keyword</th><th>Scope</th><th>Hoisting</th><th>Re-assegnabile</th><th>Re-dichiarabile</th></tr>
+<tr><td class="ta">var</td><td class="tm">Function/Global</td><td class="tg">✓ (undefined)</td><td class="tg">✓</td><td class="tg">✓</td></tr>
+<tr><td class="ta">let</td><td class="tm">Block</td><td class="tr">✗ (TDZ)</td><td class="tg">✓</td><td class="tr">✗</td></tr>
+<tr><td class="ta">const</td><td class="tm">Block</td><td class="tr">✗ (TDZ)</td><td class="tr">✗</td><td class="tr">✗</td></tr>
+</table></div>
+
+<div class="cl warn"><div class="cl-icon">⚠</div><p><strong>TDZ (Temporal Dead Zone):</strong> le variabili <code>let</code> e <code>const</code> esistono nel frame dello scope ma non sono accessibili prima della loro dichiarazione. Accederle lancia <code>ReferenceError</code>.</p></div>
+
+<h3>Hoisting con var</h3>
+<div class="cb danger"><div class="cb-label">hoisting var</div><pre><span class="cm">// var viene hoisted come undefined</span>
+console.log(x);   <span class="cm">// → undefined (NON ReferenceError)</span>
+<span class="kw">var</span> x = <span class="nm">5</span>;
+console.log(x);   <span class="cm">// → 5</span></pre></div>
+
+<h3>TDZ con let/const</h3>
+<div class="cb danger"><div class="cb-label">TDZ let</div><pre>console.log(y);   <span class="cm">// → ReferenceError: Cannot access 'y' before initialization</span>
+<span class="kw">let</span> y = <span class="nm">10</span>;</pre></div>
+
+<h3>Block scope</h3>
+<div class="cb"><div class="cb-label">block scope</div><pre><span class="kw">for</span> (<span class="kw">var</span> i = <span class="nm">0</span>; i < <span class="nm">3</span>; i++) {}
+console.log(i);   <span class="cm">// → 3 (var "sfugge" dal blocco)</span>
+
+<span class="kw">for</span> (<span class="kw">let</span> j = <span class="nm">0</span>; j < <span class="nm">3</span>; j++) {}
+console.log(j);   <span class="cm">// → ReferenceError (let rimane nel blocco)</span></pre></div>
+
+<h3>const e oggetti</h3>
+<div class="cb accent"><div class="cb-label">const reference</div><pre><span class="kw">const</span> arr = [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>];
+arr.push(<span class="nm">4</span>);       <span class="cm">// ✓ OK — l'oggetto è mutabile</span>
+arr = [<span class="nm">5</span>, <span class="nm">6</span>];     <span class="cm">// ✗ TypeError — il binding è immutabile</span>
+
+<span class="cm">// const protegge il RIFERIMENTO, non il contenuto</span></pre></div>
+
+<h3>Gli 8 tipi di dati</h3>
+<div class="tw"><table>
+<tr><th>Tipo</th><th>Esempio</th><th>Note</th></tr>
+<tr><td class="ta">Number</td><td class="tm"><code>42</code>, <code>3.14</code>, <code>NaN</code>, <code>Infinity</code></td><td class="tm">Floating point 64-bit</td></tr>
+<tr><td class="ta">String</td><td class="tm"><code>'hello'</code>, <code>"world"</code>, <code>`template`</code></td><td class="tm">Immutabile</td></tr>
+<tr><td class="ta">Boolean</td><td class="tm"><code>true</code>, <code>false</code></td><td class="tm"></td></tr>
+<tr><td class="ta">null</td><td class="tm"><code>null</code></td><td class="tm">Assenza intenzionale di valore</td></tr>
+<tr><td class="ta">undefined</td><td class="tm"><code>undefined</code></td><td class="tm">Variabile non inizializzata</td></tr>
+<tr><td class="ta">Symbol</td><td class="tm"><code>Symbol('id')</code></td><td class="tm">Sempre unico</td></tr>
+<tr><td class="ta">BigInt</td><td class="tm"><code>9007199254740991n</code></td><td class="tm">Interi arbitrariamente grandi</td></tr>
+<tr><td class="ta">Object</td><td class="tm"><code>{}</code>, <code>[]</code>, funzioni</td><td class="tm">Non-primitivo, per riferimento</td></tr>
+</table></div>
+
+<div class="cl danger"><div class="cl-icon">🔴</div><p><strong>Trappola esame:</strong> <code>typeof null === 'object'</code> — bug storico JS mantenuto per compatibilità. <code>typeof NaN === 'number'</code>. Per verificare null usa <code>value === null</code>.</p></div>
+
+<div class="btn-row">
+<button class="nxt" onclick="showSub('v01','s01b')">Prossimo: Stringhe, Numeri, Date →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: STRINGS NUMBERS DATES ─────── -->
+<div class="subview" id="s01b">
+<h2>Stringhe, Numeri e Date</h2>
+
+<h3>Stringhe — metodi principali</h3>
+<div class="tw"><table>
+<tr><th>Metodo</th><th>Descrizione</th><th>Esempio</th></tr>
+<tr><td class="ta">.length</td><td class="tm">Numero di caratteri</td><td class="tb"><code>'hello'.length → 5</code></td></tr>
+<tr><td class="ta">.toUpperCase() / .toLowerCase()</td><td class="tm">Cambia case</td><td class="tb"><code>'Hi'.toLowerCase() → 'hi'</code></td></tr>
+<tr><td class="ta">.includes(str)</td><td class="tm">True se contiene str</td><td class="tb"><code>'hello'.includes('ell') → true</code></td></tr>
+<tr><td class="ta">.indexOf(str)</td><td class="tm">Prima posizione, -1 se assente</td><td class="tb"><code>'hello'.indexOf('l') → 2</code></td></tr>
+<tr><td class="ta">.slice(start, end)</td><td class="tm">Sottostringa</td><td class="tb"><code>'hello'.slice(1,3) → 'el'</code></td></tr>
+<tr><td class="ta">.split(sep)</td><td class="tm">Stringa → Array</td><td class="tb"><code>'a,b'.split(',') → ['a','b']</code></td></tr>
+<tr><td class="ta">.replace(old, new)</td><td class="tm">Sostituisce prima occorrenza</td><td class="tb"><code>'hi hi'.replace('hi','hey') → 'hey hi'</code></td></tr>
+<tr><td class="ta">.trim()</td><td class="tm">Rimuove spazi iniziali/finali</td><td class="tb"><code>'  hi  '.trim() → 'hi'</code></td></tr>
+<tr><td class="ta">.padStart(n, char)</td><td class="tm">Padding a sinistra</td><td class="tb"><code>'5'.padStart(3,'0') → '005'</code></td></tr>
+<tr><td class="ta">.concat(str)</td><td class="tm">Concatena</td><td class="tb"><code>'hi'.concat(' world') → 'hi world'</code></td></tr>
+<tr><td class="ta">.search(regex)</td><td class="tm">Cerca con regex, ritorna indice</td><td class="tb"><code>'hi'.search(/h/) → 0</code></td></tr>
+</table></div>
+
+<div class="cb"><div class="cb-label">template literals</div><pre><span class="kw">const</span> name = <span class="st">'Alice'</span>;
+<span class="kw">const</span> age = <span class="nm">30</span>;
+<span class="kw">const</span> msg = <span class="st">`\${name} ha \${age} anni`</span>;   <span class="cm">// "Alice ha 30 anni"</span>
+<span class="kw">const</span> tipo = <span class="kw">typeof</span> msg;               <span class="cm">// "string"</span></pre></div>
+
+<h3>Numeri — metodi principali</h3>
+<div class="tw"><table>
+<tr><th>Metodo / Proprietà</th><th>Descrizione</th></tr>
+<tr><td class="ta">Number.isNaN(val)</td><td class="tm">Verifica se è NaN (più sicuro di isNaN)</td></tr>
+<tr><td class="ta">Number.isFinite(val)</td><td class="tm">Verifica se è finito</td></tr>
+<tr><td class="ta">Number.parseInt(str)</td><td class="tm">Stringa → intero</td></tr>
+<tr><td class="ta">Number.parseFloat(str)</td><td class="tm">Stringa → float</td></tr>
+<tr><td class="ta">.toFixed(n)</td><td class="tm">Arrotonda a n decimali (ritorna stringa)</td></tr>
+<tr><td class="ta">Math.round/ceil/floor</td><td class="tm">Arrotondamento</td></tr>
+<tr><td class="ta">Math.max(...arr)</td><td class="tm">Massimo di un elenco</td></tr>
+</table></div>
+
+<div class="cl warn"><div class="cl-icon">⚠</div><p><strong>NaN non è uguale a se stesso:</strong> <code>NaN === NaN → false</code>. Usa sempre <code>Number.isNaN()</code> per verificare. <code>1/0 = Infinity</code>, <code>-1/0 = -Infinity</code>, <code>0/0 = NaN</code>.</p></div>
+
+<h3>Date</h3>
+<div class="cb"><div class="cb-label">Date</div><pre><span class="kw">const</span> now = <span class="kw">new</span> <span class="ob">Date</span>();                    <span class="cm">// data corrente</span>
+<span class="kw">const</span> d = <span class="kw">new</span> <span class="ob">Date</span>(<span class="st">'2024-01-15'</span>);          <span class="cm">// da stringa ISO</span>
+<span class="kw">const</span> d2 = <span class="kw">new</span> <span class="ob">Date</span>(<span class="nm">2024</span>, <span class="nm">0</span>, <span class="nm">15</span>);        <span class="cm">// anno, mese(0-based), giorno</span>
+
+d.getFullYear();    <span class="cm">// 2024</span>
+d.getMonth();       <span class="cm">// 0 (gennaio = 0!)</span>
+d.getDate();        <span class="cm">// 15</span>
+d.getTime();        <span class="cm">// timestamp ms dal 1/1/1970</span>
+<span class="ob">Date</span>.now();         <span class="cm">// timestamp corrente ms</span></pre></div>
+
+<div class="cl danger"><div class="cl-icon">🔴</div><p><strong>Trappola esame:</strong> <code>getMonth()</code> ritorna 0-11 (gennaio = 0). <code>getDate()</code> ritorna il giorno del mese (1-31). <code>getDay()</code> ritorna il giorno della settimana (0=domenica).</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v01','s01a')">← Precedente</button>
+<button class="nxt" onclick="showSub('v01','s01c')">Prossimo: Type Coercion →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: TYPE COERCION ─────── -->
+<div class="subview" id="s01c">
+<h2>Type Coercion</h2>
+<p>La <strong>coercizione di tipo</strong> è il processo per cui JavaScript converte automaticamente un valore da un tipo a un altro durante la valutazione di un'espressione. L'operatore usato determina il tipo di coercizione.</p>
+
+<h3>Regole fondamentali</h3>
+<div class="tw"><table>
+<tr><th>Operatore</th><th>Coercizione</th><th>Esempio</th><th>Risultato</th></tr>
+<tr><td class="ta">+ con stringa</td><td class="tm">→ String</td><td class="tm"><code>'5' + 3</code></td><td class="tg"><code>'53'</code></td></tr>
+<tr><td class="ta">- * / %</td><td class="tm">→ Number</td><td class="tm"><code>'5' - 3</code></td><td class="tg"><code>2</code></td></tr>
+<tr><td class="ta">== (loose equality)</td><td class="tm">Coerce poi confronta</td><td class="tm"><code>'5' == 5</code></td><td class="tg"><code>true</code></td></tr>
+<tr><td class="ta">=== (strict equality)</td><td class="tm">NO coercizione</td><td class="tm"><code>'5' === 5</code></td><td class="tr"><code>false</code></td></tr>
+<tr><td class="ta">! (NOT)</td><td class="tm">→ Boolean</td><td class="tm"><code>!'hello'</code></td><td class="tg"><code>false</code></td></tr>
+</table></div>
+
+<div class="cb warn"><div class="cb-label">coercizione esempi critici</div><pre><span class="cm">// Aritmetica: coerce a Number</span>
+<span class="st">'5'</span> - <span class="nm">3</span>        <span class="cm">// → 2    ('5' diventa 5)</span>
+<span class="st">'5'</span> * <span class="nm">2</span>        <span class="cm">// → 10</span>
+<span class="kw">true</span> + <span class="nm">1</span>       <span class="cm">// → 2    (true diventa 1)</span>
+<span class="kw">false</span> + <span class="nm">1</span>      <span class="cm">// → 1    (false diventa 0)</span>
+<span class="kw">null</span> + <span class="nm">1</span>       <span class="cm">// → 1    (null diventa 0)</span>
+<span class="kw">undefined</span> + <span class="nm">1</span> <span class="cm">// → NaN</span>
+
+<span class="cm">// String concatenation: coerce a String</span>
+<span class="st">'5'</span> + <span class="nm">3</span>        <span class="cm">// → '53'  (3 diventa '3')</span>
+<span class="nm">1</span> + <span class="nm">2</span> + <span class="st">'3'</span>   <span class="cm">// → '33'  (1+2=3, poi 3+'3'='33')</span>
+<span class="st">'1'</span> + <span class="nm">2</span> + <span class="nm">3</span>   <span class="cm">// → '123' ('1'+2='12', poi '12'+3='123')</span></pre></div>
+
+<h3>Coercione con Symbol e speciali</h3>
+<div class="cb danger"><div class="cb-label">Symbol coercione</div><pre><span class="kw">let</span> sym = <span class="ob">Symbol</span>(<span class="st">'desc'</span>);
+<span class="ob">Boolean</span>(sym)      <span class="cm">// → true (Symbol è truthy)</span>
+<span class="st">`\${sym}`</span>         <span class="cm">// → TypeError! Cannot convert Symbol to string</span>
+sym + <span class="st">''</span>          <span class="cm">// → TypeError!</span>
+<span class="ob">String</span>(sym)       <span class="cm">// → 'Symbol(desc)' (solo modo esplicito)</span></pre></div>
+
+<h3>Loose vs Strict Equality</h3>
+<div class="cb"><div class="cb-label">== vs ===</div><pre><span class="cm">// == esegue coercione</span>
+<span class="nm">0</span> == <span class="kw">false</span>        <span class="cm">// true</span>
+<span class="nm">0</span> == <span class="st">''</span>           <span class="cm">// true</span>
+<span class="kw">null</span> == <span class="kw">undefined</span> <span class="cm">// true</span>
+<span class="kw">null</span> == <span class="nm">0</span>         <span class="cm">// false (null si coerce solo a undefined)</span>
+<span class="st">'1'</span> == <span class="nm">1</span>          <span class="cm">// true</span>
+
+<span class="cm">// === nessuna coercione</span>
+<span class="nm">0</span> === <span class="kw">false</span>       <span class="cm">// false</span>
+<span class="nm">1</span> === <span class="st">'1'</span>         <span class="cm">// false</span></pre></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v01','s01b')">← Precedente</button>
+<button class="nxt" onclick="showSub('v01','s01d')">Prossimo: Truthy / Falsy →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: TRUTHY FALSY ─────── -->
+<div class="subview" id="s01d">
+<h2>Truthy &amp; Falsy</h2>
+
+<h3>Gli 8 valori Falsy</h3>
+<div class="cb danger"><div class="cb-label">falsy values</div><pre><span class="kw">false</span>      <span class="nm">0</span>       <span class="nm">-0</span>      <span class="nm">0n</span>
+<span class="st">''</span>         <span class="kw">null</span>    <span class="kw">undefined</span>   <span class="ob">NaN</span></pre></div>
+
+<div class="cl warn"><div class="cl-icon">⚠</div><p><strong>Trappola:</strong> <code>' '</code> (stringa con spazio) è <strong>truthy</strong>! Solo la stringa vuota <code>''</code> è falsy. Anche <code>[]</code> e <code>{}</code> sono truthy.</p></div>
+
+<h3>Valori Truthy notevoli</h3>
+<div class="cb accent"><div class="cb-label">truthy values</div><pre><span class="st">'0'</span>        <span class="cm">// stringa '0' → truthy!</span>
+<span class="st">' '</span>        <span class="cm">// stringa con spazio → truthy!</span>
+<span class="nm">0.1</span>        <span class="cm">// qualsiasi numero non zero</span>
+[]         <span class="cm">// array vuoto → truthy!</span>
+{}         <span class="cm">// oggetto vuoto → truthy!</span>
+<span class="kw">function</span>(){} <span class="cm">// funzione → truthy!</span></pre></div>
+
+<h3>Verificare truthy/falsy</h3>
+<div class="cb"><div class="cb-label">3 modi equivalenti</div><pre><span class="cm">// 1. Boolean() constructor</span>
+<span class="ob">Boolean</span>(<span class="nm">0</span>)           <span class="cm">// false</span>
+<span class="ob">Boolean</span>(<span class="st">'hello'</span>)     <span class="cm">// true</span>
+
+<span class="cm">// 2. Double bang (!!)</span>
+!!<span class="nm">0</span>                  <span class="cm">// false</span>
+!!<span class="st">'hello'</span>            <span class="cm">// true</span>
+
+<span class="cm">// 3. Ternary operator</span>
+<span class="kw">const</span> label = value ? <span class="st">'truthy'</span> : <span class="st">'falsy'</span>;</pre></div>
+
+<h3>Operatori logici e short-circuit</h3>
+<div class="cb"><div class="cb-label">&&, ||, ??</div><pre><span class="cm">// || restituisce il primo truthy o l'ultimo valore</span>
+<span class="nm">0</span> || <span class="st">'default'</span>          <span class="cm">// → 'default' (0 è falsy)</span>
+<span class="st">'val'</span> || <span class="st">'default'</span>     <span class="cm">// → 'val'</span>
+
+<span class="cm">// && restituisce il primo falsy o l'ultimo valore</span>
+<span class="nm">0</span> && <span class="st">'ciao'</span>            <span class="cm">// → 0</span>
+<span class="st">'ok'</span> && <span class="st">'ciao'</span>         <span class="cm">// → 'ciao'</span>
+
+<span class="cm">// ?? (nullish coalescing): solo null/undefined attiva destra</span>
+<span class="nm">0</span> ?? <span class="st">'default'</span>          <span class="cm">// → 0  (0 non è null/undefined!)</span>
+<span class="kw">null</span> ?? <span class="st">'default'</span>      <span class="cm">// → 'default'</span>
+<span class="kw">undefined</span> ?? <span class="st">'default'</span> <span class="cm">// → 'default'</span></pre></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v01','s01c')">← Precedente</button>
+<button class="nxt" onclick="showSub('v01','s01e')">Prossimo: Arrays →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: ARRAYS ─────── -->
+<div class="subview" id="s01e">
+<h2>Arrays</h2>
+<p>Un array è un oggetto list-like che memorizza elementi ordinati accessibili tramite indice numerico (0-based).</p>
+
+<h3>Creazione e accesso</h3>
+<div class="cb"><div class="cb-label">basics</div><pre><span class="kw">const</span> arr = [<span class="nm">1</span>, <span class="st">'hello'</span>, <span class="kw">true</span>, <span class="kw">null</span>];   <span class="cm">// tipi misti</span>
+arr[<span class="nm">0</span>]       <span class="cm">// → 1</span>
+arr.length   <span class="cm">// → 4</span>
+arr.at(-<span class="nm">1</span>)  <span class="cm">// → null (indici negativi = dalla fine)</span></pre></div>
+
+<h3>Metodi fondamentali</h3>
+<div class="tw"><table>
+<tr><th>Metodo</th><th>Cosa fa</th><th>Modifica originale?</th></tr>
+<tr><td class="ta">.push(x)</td><td class="tm">Aggiunge in fondo, ritorna nuova lunghezza</td><td class="tr">✓ Sì</td></tr>
+<tr><td class="ta">.pop()</td><td class="tm">Rimuove e ritorna l'ultimo elemento</td><td class="tr">✓ Sì</td></tr>
+<tr><td class="ta">.shift()</td><td class="tm">Rimuove e ritorna il primo elemento</td><td class="tr">✓ Sì</td></tr>
+<tr><td class="ta">.unshift(x)</td><td class="tm">Aggiunge in testa, ritorna nuova lunghezza</td><td class="tr">✓ Sì</td></tr>
+<tr><td class="ta">.splice(i,n,...)</td><td class="tm">Rimuove/inserisce da posizione i</td><td class="tr">✓ Sì</td></tr>
+<tr><td class="ta">.sort(fn?)</td><td class="tm">Ordina in-place</td><td class="tr">✓ Sì</td></tr>
+<tr><td class="ta">.reverse()</td><td class="tm">Inverte in-place</td><td class="tr">✓ Sì</td></tr>
+<tr><td class="ta">.slice(s,e)</td><td class="tm">Ritorna sottoarray</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.map(fn)</td><td class="tm">Ritorna nuovo array trasformato</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.filter(fn)</td><td class="tm">Ritorna elementi che passano il test</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.reduce(fn, init)</td><td class="tm">Riduce a un singolo valore</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.find(fn)</td><td class="tm">Primo elemento che passa il test</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.findIndex(fn)</td><td class="tm">Indice del primo elemento che passa</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.includes(x)</td><td class="tm">True se x è presente (===)</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.some(fn)</td><td class="tm">True se almeno uno passa</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.every(fn)</td><td class="tm">True se tutti passano</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.flat(depth)</td><td class="tm">Appiattisce array annidati</td><td class="tg">✗ No</td></tr>
+<tr><td class="ta">.join(sep)</td><td class="tm">Array → stringa separata</td><td class="tg">✗ No</td></tr>
+</table></div>
+
+<div class="cb"><div class="cb-label">esempi critici per esame</div><pre><span class="cm">// sort senza comparator usa ordine lessicografico!</span>
+[<span class="nm">10</span>, <span class="nm">9</span>, <span class="nm">2</span>].sort()            <span class="cm">// → [10, 2, 9] ← SBAGLIATO per numeri</span>
+[<span class="nm">10</span>, <span class="nm">9</span>, <span class="nm">2</span>].sort((a,b) => a-b) <span class="cm">// → [2, 9, 10] ← CORRETTO</span>
+
+<span class="cm">// includes usa SameValueZero (simile ===)</span>
+[<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>].includes(<span class="st">'2'</span>)          <span class="cm">// → false ('2' !== 2)</span>
+
+<span class="cm">// for...in su array restituisce INDICI come stringhe</span>
+<span class="kw">for</span> (<span class="kw">let</span> i <span class="kw">in</span> [<span class="st">'a'</span>,<span class="st">'b'</span>]) console.log(i)  <span class="cm">// '0', '1'</span>
+<span class="cm">// per valori usare for...of</span>
+<span class="kw">for</span> (<span class="kw">let</span> v <span class="kw">of</span> [<span class="st">'a'</span>,<span class="st">'b'</span>]) console.log(v)  <span class="cm">// 'a', 'b'</span></pre></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v01','s01d')">← Precedente</button>
+<button class="nxt" onclick="showSub('v01','s01f')">Prossimo: JSON →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: JSON ─────── -->
+<div class="subview" id="s01f">
+<h2>JSON</h2>
+<p>JSON (JavaScript Object Notation) è un formato testuale per dati strutturati. Segue la sintassi degli oggetti JS ma esiste come stringa.</p>
+
+<h3>Regole JSON</h3>
+<div class="cl info"><div class="cl-icon">ℹ</div><p>Chiavi e stringhe <strong>devono</strong> usare doppie virgolette. Nessuna funzione, undefined, Symbol. Whitespace consentito tra valori. Array di oggetti è JSON valido.</p></div>
+
+<h3>Serializzazione e Deserializzazione</h3>
+<div class="cb accent"><div class="cb-label">JSON.stringify / parse</div><pre><span class="cm">// JS Object → JSON String (serializzazione)</span>
+<span class="kw">const</span> obj = { name: <span class="st">'Alice'</span>, age: <span class="nm">30</span>, active: <span class="kw">true</span> };
+<span class="kw">const</span> json = <span class="ob">JSON</span>.<span class="fn">stringify</span>(obj);
+<span class="cm">// → '{"name":"Alice","age":30,"active":true}'</span>
+
+<span class="cm">// JSON String → JS Object (deserializzazione)</span>
+<span class="kw">const</span> data = <span class="ob">JSON</span>.<span class="fn">parse</span>(json);
+console.log(data.name);   <span class="cm">// → 'Alice'</span>
+
+<span class="cm">// stringify con indentazione</span>
+<span class="ob">JSON</span>.<span class="fn">stringify</span>(obj, <span class="kw">null</span>, <span class="nm">2</span>);   <span class="cm">// pretty-print con 2 spazi</span>
+
+<span class="cm">// stringify scarta undefined, funzioni, Symbol</span>
+<span class="ob">JSON</span>.<span class="fn">stringify</span>({ a: <span class="nm">1</span>, b: <span class="kw">undefined</span>, c: () => {} });
+<span class="cm">// → '{"a":1}' (b e c vengono omessi)</span></pre></div>
+
+<div class="cl danger"><div class="cl-icon">🔴</div><p><strong>JSON.parse di stringa invalida</strong> lancia <code>SyntaxError</code>. Usa sempre try/catch attorno a JSON.parse per gestire dati non affidabili.</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v01','s01e')">← Precedente</button>
+<button class="nxt" onclick="showView('v02')">Prossimo: Objects, Functions, Classes →</button>
+</div>
+</div>
+</div><!-- end v01 -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- DOMAIN 2: OBJECTS FUNCTIONS CLASSES -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="view" id="v02">
+<div class="subview visible" id="s02a">
+<div class="meta"><span>⚙️ Dominio 2</span><span>⏱ 60 min</span><span>25% esame</span></div>
+<h1>Objects,<br><em>Functions</em> &amp; Classes</h1>
+
+<h2>Functions</h2>
+<p>Una funzione è un blocco di codice definito una volta e eseguibile più volte. In JavaScript le funzioni sono <strong>first-class</strong>: possono essere assegnate a variabili, passate come argomenti e restituite da altre funzioni.</p>
+
+<h3>Tipi di funzione</h3>
+<div class="cb"><div class="cb-label">function types</div><pre><span class="cm">// 1. Function Declaration (hoisting completo)</span>
+<span class="kw">function</span> <span class="fn">add</span>(a, b) { <span class="kw">return</span> a + b; }
+<span class="fn">add</span>(<span class="nm">2</span>, <span class="nm">3</span>);            <span class="cm">// si può chiamare PRIMA della dichiarazione</span>
+
+<span class="cm">// 2. Function Expression (NO hoisting del valore)</span>
+<span class="kw">const</span> mul = <span class="kw">function</span>(a, b) { <span class="kw">return</span> a * b; };
+
+<span class="cm">// 3. Arrow Function (no this proprio)</span>
+<span class="kw">const</span> sq = a => a * a;
+<span class="kw">const</span> greet = (name) => <span class="st">`Hello, \${name}!`</span>;
+
+<span class="cm">// 4. IIFE (Immediately Invoked)</span>
+(<span class="kw">function</span>() { console.log(<span class="st">'run once'</span>); })();
+
+<span class="cm">// 5. Funzione ricorsiva</span>
+<span class="kw">function</span> <span class="fn">fact</span>(n) { <span class="kw">return</span> n <= <span class="nm">1</span> ? <span class="nm">1</span> : n * <span class="fn">fact</span>(n-<span class="nm">1</span>); }</pre></div>
+
+<h3>this: bind / call / apply</h3>
+<div class="cb warn"><div class="cb-label">bind call apply</div><pre><span class="kw">function</span> <span class="fn">greet</span>() { <span class="kw">return</span> <span class="kw">this</span>.name; }
+<span class="kw">const</span> user = { name: <span class="st">'Alice'</span> };
+
+greet.<span class="fn">call</span>(user);            <span class="cm">// → 'Alice' (chiama subito, args separati)</span>
+greet.<span class="fn">apply</span>(user, []);       <span class="cm">// → 'Alice' (chiama subito, args come array)</span>
+<span class="kw">const</span> bound = greet.<span class="fn">bind</span>(user); <span class="cm">// nuova funzione con this fisso</span>
+bound();                      <span class="cm">// → 'Alice'</span>
+
+<span class="cm">// Arrow function: this è quello del contesto lessicale</span>
+<span class="kw">const</span> obj = {
+  name: <span class="st">'Bob'</span>,
+  regular() { <span class="kw">return</span> <span class="kw">this</span>.name; },  <span class="cm">// → 'Bob'</span>
+  arrow: () => <span class="kw">this</span>.name            <span class="cm">// → undefined (this = window/undefined)</span>
+};</pre></div>
+
+<div class="cl danger"><div class="cl-icon">🔴</div><p><strong>Arrow functions non hanno this proprio.</strong> Non usarle come metodi di oggetti se hai bisogno di accedere a proprietà tramite <code>this</code>.</p></div>
+
+<h3>Default parameters & Rest/Spread</h3>
+<div class="cb"><div class="cb-label">parameters</div><pre><span class="cm">// Default parameters</span>
+<span class="kw">function</span> <span class="fn">greet</span>(name = <span class="st">'World'</span>) { <span class="kw">return</span> <span class="st">`Hello \${name}`</span>; }
+
+<span class="cm">// Rest parameters (array degli argomenti rimanenti)</span>
+<span class="kw">function</span> <span class="fn">sum</span>(...nums) { <span class="kw">return</span> nums.<span class="fn">reduce</span>((a,b) => a+b, <span class="nm">0</span>); }
+<span class="fn">sum</span>(<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>);   <span class="cm">// → 10</span>
+
+<span class="cm">// Spread (espande array in argomenti)</span>
+<span class="ob">Math</span>.<span class="fn">max</span>(...[<span class="nm">1</span>, <span class="nm">5</span>, <span class="nm">3</span>]);   <span class="cm">// → 5</span></pre></div>
+
+<div class="btn-row">
+<button class="nxt" onclick="showSub('v02','s02b')">Prossimo: Objects & Prototype →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: OBJECTS ─────── -->
+<div class="subview" id="s02b">
+<h2>Objects &amp; Prototype Chain</h2>
+
+<h3>Creare oggetti</h3>
+<div class="cb"><div class="cb-label">3 modi</div><pre><span class="cm">// 1. Object literal (più comune)</span>
+<span class="kw">const</span> user = { name: <span class="st">'Alice'</span>, age: <span class="nm">30</span> };
+
+<span class="cm">// 2. Object() constructor</span>
+<span class="kw">const</span> user2 = <span class="kw">new</span> <span class="ob">Object</span>();
+user2.name = <span class="st">'Bob'</span>;
+
+<span class="cm">// 3. Object.create(proto)</span>
+<span class="kw">const</span> proto = { greet() { <span class="kw">return</span> <span class="kw">this</span>.name; } };
+<span class="kw">const</span> user3 = <span class="ob">Object</span>.<span class="fn">create</span>(proto);
+user3.name = <span class="st">'Carol'</span>;</pre></div>
+
+<h3>Accedere a proprietà</h3>
+<div class="cb"><div class="cb-label">dot vs bracket</div><pre>user.name              <span class="cm">// dot notation</span>
+user[<span class="st">'name'</span>]           <span class="cm">// bracket notation</span>
+<span class="kw">const</span> key = <span class="st">'name'</span>; user[key]  <span class="cm">// dinamico</span>
+
+<span class="cm">// Proprietà con nomi non-validi: solo bracket</span>
+obj[<span class="st">'my-property'</span>]    <span class="cm">// OK</span>
+obj[<span class="st">'2fast'</span>]           <span class="cm">// OK</span></pre></div>
+
+<h3>Metodi degli oggetti</h3>
+<div class="tw"><table>
+<tr><th>Metodo</th><th>Ritorna</th></tr>
+<tr><td class="ta">Object.keys(obj)</td><td class="tm">Array di nomi proprietà enumerabili</td></tr>
+<tr><td class="ta">Object.values(obj)</td><td class="tm">Array di valori proprietà enumerabili</td></tr>
+<tr><td class="ta">Object.entries(obj)</td><td class="tm">Array di [key, value] pairs</td></tr>
+<tr><td class="ta">Object.assign(target, src)</td><td class="tm">Copia proprietà in target (shallow)</td></tr>
+<tr><td class="ta">Object.freeze(obj)</td><td class="tm">Rende oggetto immutabile</td></tr>
+<tr><td class="ta">Object.create(proto)</td><td class="tm">Nuovo oggetto con proto specificato</td></tr>
+</table></div>
+
+<h3>Prototype Chain</h3>
+<div class="cb"><div class="cb-label">prototype</div><pre><span class="cm">// Ogni oggetto ha un __proto__ che punta al suo prototype</span>
+<span class="cm">// La ricerca di proprietà risale la catena fino a Object.prototype</span>
+<span class="kw">const</span> arr = [<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>];
+arr.push    <span class="cm">// trovato in Array.prototype</span>
+arr.hasOwnProperty  <span class="cm">// trovato in Object.prototype</span>
+
+<span class="cm">// for...in itera TUTTE le proprietà enumerabili (incluse quelle ereditate)</span>
+<span class="cm">// for...of itera solo i valori dell'oggetto corrente</span>
+<span class="cm">// .hasOwnProperty() verifica solo proprietà dirette</span></pre></div>
+
+<h3>Map e Set</h3>
+<div class="cb"><div class="cb-label">Map vs Object — Set</div><pre><span class="cm">// Map: chiavi di qualsiasi tipo, mantiene ordine inserzione</span>
+<span class="kw">const</span> map = <span class="kw">new</span> <span class="ob">Map</span>();
+map.<span class="fn">set</span>(<span class="st">'name'</span>, <span class="st">'Alice'</span>);
+map.<span class="fn">set</span>(<span class="nm">42</span>, <span class="st">'number key'</span>);
+map.size;                 <span class="cm">// → 2</span>
+map.<span class="fn">get</span>(<span class="st">'name'</span>);         <span class="cm">// → 'Alice'</span>
+map.<span class="fn">has</span>(<span class="nm">42</span>);             <span class="cm">// → true</span>
+map.<span class="fn">delete</span>(<span class="nm">42</span>);
+
+<span class="cm">// Set: valori unici</span>
+<span class="kw">const</span> set = <span class="kw">new</span> <span class="ob">Set</span>([<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">1</span>]);
+set.size;                 <span class="cm">// → 3 (duplicati rimossi)</span>
+set.<span class="fn">has</span>(<span class="nm">2</span>);              <span class="cm">// → true</span></pre></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v02','s02a')">← Precedente</button>
+<button class="nxt" onclick="showSub('v02','s02c')">Prossimo: Classes →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: CLASSES ─────── -->
+<div class="subview" id="s02c">
+<h2>Classes</h2>
+
+<div class="cb accent"><div class="cb-label">anatomia di una classe</div><pre><span class="kw">class</span> <span class="ob">User</span> {
+  <span class="cm">// Campo privato (ES2022)</span>
+  #password;
+
+  <span class="kw">constructor</span>(name, age, password) {
+    <span class="kw">this</span>.name = name;
+    <span class="kw">this</span>.age = age;
+    <span class="kw">this</span>.#password = password;
+  }
+
+  <span class="cm">// Metodo di istanza</span>
+  <span class="fn">greet</span>() { <span class="kw">return</span> <span class="st">`Hi, I'm \${this.name}`</span>; }
+
+  <span class="cm">// Getter</span>
+  <span class="kw">get</span> <span class="fn">info</span>() { <span class="kw">return</span> <span class="st">`\${this.name}, \${this.age}`</span>; }
+
+  <span class="cm">// Setter</span>
+  <span class="kw">set</span> <span class="fn">userAge</span>(val) {
+    <span class="kw">if</span> (val > <span class="nm">0</span>) <span class="kw">this</span>.age = val;
+  }
+
+  <span class="cm">// Metodo statico (su classe, non istanza)</span>
+  <span class="kw">static</span> <span class="fn">create</span>(name) { <span class="kw">return</span> <span class="kw">new</span> <span class="ob">User</span>(name, <span class="nm">0</span>, <span class="st">''</span>); }
+}
+
+<span class="kw">const</span> u = <span class="kw">new</span> <span class="ob">User</span>(<span class="st">'Alice'</span>, <span class="nm">30</span>, <span class="st">'secret'</span>);
+u.greet();       <span class="cm">// → 'Hi, I\'m Alice'</span>
+u.info;          <span class="cm">// getter: 'Alice, 30'</span>
+u.userAge = <span class="nm">31</span>; <span class="cm">// setter</span>
+<span class="ob">User</span>.<span class="fn">create</span>(<span class="st">'Bob'</span>); <span class="cm">// metodo statico</span></pre></div>
+
+<h3>Ereditarietà</h3>
+<div class="cb"><div class="cb-label">extends & super</div><pre><span class="kw">class</span> <span class="ob">Admin</span> <span class="kw">extends</span> <span class="ob">User</span> {
+  <span class="kw">constructor</span>(name, age, password, role) {
+    <span class="kw">super</span>(name, age, password);   <span class="cm">// OBBLIGATORIO prima di this</span>
+    <span class="kw">this</span>.role = role;
+  }
+
+  <span class="fn">greet</span>() {
+    <span class="kw">return</span> <span class="kw">super</span>.<span class="fn">greet</span>() + <span class="st">` [Admin: \${this.role}]`</span>;
+  }
+}
+
+<span class="kw">const</span> admin = <span class="kw">new</span> <span class="ob">Admin</span>(<span class="st">'Bob'</span>, <span class="nm">25</span>, <span class="st">'pw'</span>, <span class="st">'root'</span>);
+admin <span class="kw">instanceof</span> <span class="ob">User</span>;    <span class="cm">// → true</span>
+admin <span class="kw">instanceof</span> <span class="ob">Admin</span>;   <span class="cm">// → true</span>
+<span class="kw">typeof</span> <span class="ob">Admin</span>;             <span class="cm">// → 'function' (le classi sono funzioni!)</span></pre></div>
+
+<div class="cl warn"><div class="cl-icon">⚠</div><p><strong>Strict mode automatico:</strong> il corpo di una classe esegue sempre in strict mode. Codice che funziona fuori dalla classe può generare errori dentro. <code>super()</code> deve essere chiamato nel constructor di una sottoclasse prima di accedere a <code>this</code>.</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v02','s02b')">← Precedente</button>
+<button class="nxt" onclick="showSub('v02','s02d')">Prossimo: Modules →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: MODULES ─────── -->
+<div class="subview" id="s02d">
+<h2>ES Modules (import / export)</h2>
+<p>Un modulo è un file con il proprio scope top-level. Le variabili dichiarate in un modulo non sono globali: devono essere esportate esplicitamente per essere usate in altri file.</p>
+
+<h3>Named exports</h3>
+<div class="cb"><div class="cb-label">math.js</div><pre><span class="cm">// Esportazione inline</span>
+<span class="kw">export</span> <span class="kw">const</span> PI = <span class="nm">3.14159</span>;
+<span class="kw">export</span> <span class="kw">function</span> <span class="fn">add</span>(a, b) { <span class="kw">return</span> a + b; }
+<span class="kw">export</span> <span class="kw">class</span> <span class="ob">Calculator</span> { ... }
+
+<span class="cm">// Oppure in un unico statement alla fine</span>
+<span class="kw">export</span> { PI, add, <span class="ob">Calculator</span> };
+
+<span class="cm">// Rinominare all'export</span>
+<span class="kw">export</span> { add <span class="kw">as</span> sum };</pre></div>
+
+<div class="cb"><div class="cb-label">app.js — import named</div><pre><span class="kw">import</span> { PI, add } <span class="kw">from</span> <span class="st">'./math.js'</span>;
+<span class="kw">import</span> { add <span class="kw">as</span> sum } <span class="kw">from</span> <span class="st">'./math.js'</span>;   <span class="cm">// alias</span>
+<span class="kw">import</span> * <span class="kw">as</span> math <span class="kw">from</span> <span class="st">'./math.js'</span>;        <span class="cm">// namespace</span>
+math.add(<span class="nm">1</span>, <span class="nm">2</span>);</pre></div>
+
+<h3>Default export</h3>
+<div class="cb"><div class="cb-label">user.js</div><pre><span class="kw">export</span> <span class="kw">default</span> <span class="kw">class</span> <span class="ob">User</span> { ... }
+<span class="cm">// oppure</span>
+<span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> <span class="fn">createUser</span>() { ... }
+<span class="cm">// Solo UN default export per modulo</span></pre></div>
+
+<div class="cb"><div class="cb-label">app.js — import default</div><pre><span class="kw">import</span> <span class="ob">User</span> <span class="kw">from</span> <span class="st">'./user.js'</span>;           <span class="cm">// qualsiasi nome</span>
+<span class="kw">import</span> MyUser <span class="kw">from</span> <span class="st">'./user.js'</span>;         <span class="cm">// rinominato</span>
+
+<span class="cm">// Mix named + default</span>
+<span class="kw">import</span> <span class="ob">User</span>, { <span class="ob">Admin</span> } <span class="kw">from</span> <span class="st">'./user.js'</span>;</pre></div>
+
+<div class="cl warn"><div class="cl-icon">⚠</div><p><strong>import vs require:</strong> <code>import</code> è ES Modules (statico, analizzato a compile-time). <code>require()</code> è CommonJS (sincrono, runtime). Node.js supporta entrambi. Nei browser si usa sempre <code>import</code>.</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v02','s02c')">← Precedente</button>
+<button class="nxt" onclick="showSub('v02','s02e')">Prossimo: Decorators →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: DECORATORS ─────── -->
+<div class="subview" id="s02e">
+<h2>Decorators</h2>
+<p>Un <strong>decorator</strong> è una wrapper function che estende il comportamento di un'altra funzione. Riceve la funzione originale come parametro e restituisce una nuova funzione con comportamento esteso.</p>
+
+<h3>Decorator di funzione (pattern base)</h3>
+<div class="cb"><div class="cb-label">basic decorator</div><pre><span class="cm">// Decorator: wrapper che aggiunge logging</span>
+<span class="kw">function</span> <span class="fn">logDecorator</span>(originalFn) {
+  <span class="kw">return</span> <span class="kw">function</span>(...args) {
+    console.log(<span class="st">`Calling with args:`</span>, args);
+    <span class="kw">const</span> result = originalFn.<span class="fn">apply</span>(<span class="kw">this</span>, args);
+    console.log(<span class="st">`Result:`</span>, result);
+    <span class="kw">return</span> result;
+  };
+}
+
+<span class="kw">function</span> <span class="fn">add</span>(a, b) { <span class="kw">return</span> a + b; }
+<span class="kw">const</span> loggedAdd = <span class="fn">logDecorator</span>(add);
+<span class="fn">loggedAdd</span>(<span class="nm">2</span>, <span class="nm">3</span>);   <span class="cm">// Logs: "Calling with args: [2,3]", "Result: 5"</span></pre></div>
+
+<h3>Decorator syntax su classi (@)</h3>
+<div class="cb warn"><div class="cb-label">@decorator su classe e metodi</div><pre><span class="cm">// Decorator di classe: riceve target (la classe)</span>
+<span class="kw">function</span> <span class="fn">sealed</span>(target) {
+  <span class="ob">Object</span>.<span class="fn">seal</span>(target.prototype);
+  <span class="kw">return</span> target;
+}
+
+<span class="cm">// Decorator di metodo: riceve target, name, descriptor</span>
+<span class="kw">function</span> <span class="fn">readonly</span>(target, name, descriptor) {
+  descriptor.writable = <span class="kw">false</span>;
+  <span class="kw">return</span> descriptor;
+}
+
+@<span class="fn">sealed</span>
+<span class="kw">class</span> <span class="ob">MyClass</span> {
+  @<span class="fn">readonly</span>
+  <span class="fn">myMethod</span>() { <span class="kw">return</span> <span class="st">'hello'</span>; }
+}</pre></div>
+
+<div class="cl info"><div class="cl-icon">ℹ</div><p><strong>I 3 parametri del decorator di metodo:</strong> <code>target</code> = l'oggetto della classe che contiene il metodo, <code>name</code> = nome del metodo, <code>descriptor</code> = property descriptor (value, writable, enumerable, configurable).</p></div>
+
+<div class="cl warn"><div class="cl-icon">⚠</div><p><strong>Higher-order function come decorator funziona su funzioni normali</strong> ma NON può decorare classi e metodi di classe con la stessa tecnica. Per le classi si usa la <code>@</code> syntax con i 3 parametri specifici.</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v02','s02d')">← Precedente</button>
+<button class="nxt" onclick="showSub('v02','s02f')">Prossimo: Scope, Closure, Hoisting →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: SCOPE CLOSURE ─────── -->
+<div class="subview" id="s02f">
+<h2>Scope, Closure &amp; Hoisting</h2>
+
+<h3>I 3 tipi di scope</h3>
+<div class="tw"><table>
+<tr><th>Tipo</th><th>Accessibile da</th><th>Keyword</th></tr>
+<tr><td class="ta">Global</td><td class="tm">Ovunque nel documento JS</td><td class="tm">var, let, const fuori da funzioni</td></tr>
+<tr><td class="ta">Function</td><td class="tm">Dentro la funzione e funzioni annidate</td><td class="tm">var, let, const dentro funzione</td></tr>
+<tr><td class="ta">Block</td><td class="tm">Solo dentro il blocco {}</td><td class="tm">let, const</td></tr>
+</table></div>
+
+<div class="cb"><div class="cb-label">scope examples</div><pre><span class="kw">let</span> global = <span class="st">'global'</span>;    <span class="cm">// global scope</span>
+
+<span class="kw">function</span> <span class="fn">outer</span>() {
+  <span class="kw">let</span> outerVar = <span class="st">'outer'</span>;   <span class="cm">// function scope</span>
+
+  <span class="kw">function</span> <span class="fn">inner</span>() {
+    <span class="kw">let</span> innerVar = <span class="st">'inner'</span>; <span class="cm">// function scope</span>
+    console.log(outerVar);   <span class="cm">// ✓ accesso tramite closure</span>
+    console.log(global);     <span class="cm">// ✓ accesso global</span>
+  }
+  <span class="cm">// console.log(innerVar); → ReferenceError</span>
+}</pre></div>
+
+<h3>Closure</h3>
+<div class="cb accent"><div class="cb-label">closure classica</div><pre><span class="kw">function</span> <span class="fn">makeCounter</span>() {
+  <span class="kw">let</span> count = <span class="nm">0</span>;             <span class="cm">// variabile nel closure</span>
+  <span class="kw">return</span> {
+    inc: () => ++count,
+    get: () => count
+  };
+}
+<span class="kw">const</span> counter = <span class="fn">makeCounter</span>();
+counter.<span class="fn">inc</span>();    <span class="cm">// 1</span>
+counter.<span class="fn">inc</span>();    <span class="cm">// 2</span>
+counter.<span class="fn">get</span>();    <span class="cm">// 2</span>
+<span class="cm">// count non è accessibile dall'esterno → privacy</span></pre></div>
+
+<h3>var vs let in loop (trappola classica)</h3>
+<div class="cb danger"><div class="cb-label">closure in loop</div><pre><span class="cm">// var: un solo binding condiviso → tutti i closure vedono 3</span>
+<span class="kw">const</span> fnsVar = [];
+<span class="kw">for</span> (<span class="kw">var</span> i=<span class="nm">0</span>; i<<span class="nm">3</span>; i++) fnsVar.push(() => i);
+console.log(fnsVar[<span class="nm">0</span>](), fnsVar[<span class="nm">1</span>](), fnsVar[<span class="nm">2</span>]());
+<span class="cm">// → 3 3 3</span>
+
+<span class="cm">// let: binding per iterazione → ogni closure vede il suo i</span>
+<span class="kw">const</span> fnsLet = [];
+<span class="kw">for</span> (<span class="kw">let</span> i=<span class="nm">0</span>; i<<span class="nm">3</span>; i++) fnsLet.push(() => i);
+console.log(fnsLet[<span class="nm">0</span>](), fnsLet[<span class="nm">1</span>](), fnsLet[<span class="nm">2</span>]());
+<span class="cm">// → 0 1 2</span></pre></div>
+
+<h3>Execution Context</h3>
+<div class="cl info"><div class="cl-icon">ℹ</div><p>L'<strong>execution context</strong> è l'ambiente in cui il codice viene eseguito. Tipi: <strong>Global Execution Context</strong> (uno solo) e <strong>Function Execution Context</strong> (creato a ogni chiamata). Ogni context include: variable environment, scope chain, this.</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v02','s02e')">← Precedente</button>
+<button class="nxt" onclick="showView('v03')">Prossimo: Browser & Events →</button>
+</div>
+</div>
+</div><!-- end v02 -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- DOMAIN 3: BROWSER & EVENTS -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="view" id="v03">
+<div class="subview visible" id="s03a">
+<div class="meta"><span>🌐 Dominio 3</span><span>⏱ 40 min</span><span>17% esame</span></div>
+<h1>Browser<br>&amp; <em>Events</em></h1>
+<h2>Events, Handlers &amp; Propagation</h2>
+<p>Un evento è un'azione specifica su una pagina web inviata al codice per permettergli di rispondere. Può essere scatenato dall'utente, dal browser o programmaticamente.</p>
+
+<h3>Tipi di eventi standard</h3>
+<div class="tw"><table>
+<tr><th>Categoria</th><th>Eventi</th></tr>
+<tr><td class="ta">Mouse</td><td class="tm">click, mousedown, mouseup, mouseover, mouseleave, select</td></tr>
+<tr><td class="ta">Keyboard</td><td class="tm">keydown, keyup, keypress (deprecato)</td></tr>
+<tr><td class="ta">Form</td><td class="tm">submit, reset, change, input, focus, blur</td></tr>
+<tr><td class="ta">Resource</td><td class="tm">load, DOMContentLoaded, unload, beforeunload, error</td></tr>
+</table></div>
+
+<h3>addEventListener vs onevent</h3>
+<div class="cb"><div class="cb-label">addEventListener</div><pre><span class="cm">// Sintassi: target.addEventListener(tipo, listener, options)</span>
+btn.<span class="fn">addEventListener</span>(<span class="st">'click'</span>, <span class="kw">function</span>(e) {
+  console.log(<span class="st">'clicked'</span>, e.target);
+});
+
+<span class="cm">// Options object</span>
+btn.<span class="fn">addEventListener</span>(<span class="st">'click'</span>, handler, {
+  capture: <span class="kw">false</span>,   <span class="cm">// bubbling (default)</span>
+  once: <span class="kw">true</span>,       <span class="cm">// rimuovi dopo prima esecuzione</span>
+  passive: <span class="kw">true</span>     <span class="cm">// non chiamerà preventDefault()</span>
+});
+
+<span class="cm">// removeEventListener richiede named function</span>
+<span class="kw">function</span> <span class="fn">handler</span>() {}
+btn.<span class="fn">addEventListener</span>(<span class="st">'click'</span>, handler);
+btn.<span class="fn">removeEventListener</span>(<span class="st">'click'</span>, handler);  <span class="cm">// ✓</span>
+<span class="cm">// btn.removeEventListener('click', () => {}) → NON funziona (anonima)</span></pre></div>
+
+<h3>Event Propagation</h3>
+<div class="tw"><table>
+<tr><th>Fase</th><th>Direzione</th><th>Attiva quando</th></tr>
+<tr><td class="ta">Capturing</td><td class="tm">Dall'alto → target</td><td class="tm">useCapture = true</td></tr>
+<tr><td class="ta">Target</td><td class="tm">Elemento colpito</td><td class="tm">Sempre</td></tr>
+<tr><td class="ta">Bubbling</td><td class="tm">Dal target → alto</td><td class="tm">Default (useCapture = false)</td></tr>
+</table></div>
+
+<div class="cb warn"><div class="cb-label">stopPropagation vs preventDefault</div><pre><span class="cm">// stopPropagation(): blocca propagazione, NON il default</span>
+link.<span class="fn">addEventListener</span>(<span class="st">'click'</span>, e => {
+  e.<span class="fn">stopPropagation</span>();    <span class="cm">// il link naviga ancora!</span>
+});
+
+<span class="cm">// preventDefault(): blocca default, NON la propagazione</span>
+link.<span class="fn">addEventListener</span>(<span class="st">'click'</span>, e => {
+  e.<span class="fn">preventDefault</span>();    <span class="cm">// il link NON naviga</span>
+  <span class="cm">// ma l'evento bubbla ancora verso i parent</span>
+});
+
+<span class="cm">// event.target vs event.currentTarget</span>
+<span class="cm">// target = chi ha scatenato l'evento</span>
+<span class="cm">// currentTarget = dove è attaccato il listener</span></pre></div>
+
+<div class="btn-row">
+<button class="nxt" onclick="showSub('v03','s03b')">Prossimo: DOM Manipulation →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: DOM ─────── -->
+<div class="subview" id="s03b">
+<h2>DOM Manipulation</h2>
+<h3>Accesso al DOM</h3>
+<div class="tw"><table>
+<tr><th>Metodo</th><th>Ritorna</th><th>Se non trovato</th></tr>
+<tr><td class="ta">getElementById(id)</td><td class="tm">Singolo Element</td><td class="tr">null</td></tr>
+<tr><td class="ta">querySelector(css)</td><td class="tm">Primo match</td><td class="tr">null</td></tr>
+<tr><td class="ta">querySelectorAll(css)</td><td class="tm">NodeList tutti i match</td><td class="tg">NodeList vuota</td></tr>
+<tr><td class="ta">getElementsByClassName(c)</td><td class="tm">HTMLCollection (live)</td><td class="tg">Collezione vuota</td></tr>
+<tr><td class="ta">getElementsByTagName(t)</td><td class="tm">HTMLCollection (live)</td><td class="tg">Collezione vuota</td></tr>
+</table></div>
+
+<h3>Manipolazione</h3>
+<div class="cb"><div class="cb-label">create, modify, insert</div><pre><span class="cm">// Creare e inserire</span>
+<span class="kw">const</span> el = document.<span class="fn">createElement</span>(<span class="st">'div'</span>);
+el.innerHTML = <span class="st">'&lt;strong&gt;Hello&lt;/strong&gt;'</span>;
+el.style.color = <span class="st">'red'</span>;
+el.<span class="fn">setAttribute</span>(<span class="st">'class'</span>, <span class="st">'box'</span>);
+document.body.<span class="fn">appendChild</span>(el);   <span class="cm">// aggiunge in fondo</span>
+
+parent.<span class="fn">insertBefore</span>(el, refNode); <span class="cm">// prima di refNode</span>
+
+<span class="cm">// getAttribute ritorna SEMPRE stringa</span>
+<span class="kw">const</span> cols = input.<span class="fn">getAttribute</span>(<span class="st">'cols'</span>);  <span class="cm">// "20" non 20</span>
+
+<span class="cm">// window object</span>
+window.location.href = <span class="st">'https://...'</span>;   <span class="cm">// redirect</span>
+window.history.<span class="fn">pushState</span>({}, <span class="st">''</span>, <span class="st">'/new'</span>); <span class="cm">// senza reload</span>
+window.history.<span class="fn">back</span>();</pre></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v03','s03a')">← Precedente</button>
+<button class="nxt" onclick="showSub('v03','s03c')">Prossimo: DevTools →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: DEVTOOLS ─────── -->
+<div class="subview" id="s03c">
+<h2>Chrome DevTools</h2>
+<div class="tw"><table>
+<tr><th>Pannello</th><th>Funzione principale</th><th>Note chiave</th></tr>
+<tr><td class="ta">Elements</td><td class="tm">Ispeziona/modifica DOM e CSS</td><td class="tm">Modifiche temporanee (si perdono al reload). Tab Styles per CSS, .cls per aggiungere classi</td></tr>
+<tr><td class="ta">Console</td><td class="tm">Log messages + esegui JS</td><td class="tm">4 livelli: verbose, info, warnings, errors. Hover su elemento nel log lo evidenzia</td></tr>
+<tr><td class="ta">Sources</td><td class="tm">Debugging JS</td><td class="tm">3 parti: File Navigator, Code Editor ({} per pretty-print), JS Debugging (Scope/Watch)</td></tr>
+<tr><td class="ta">Network</td><td class="tm">Analisi richieste HTTP</td><td class="tm">Bandwidth throttling, Disable Cache, Hard Reload, Empty Cache + Hard Reload</td></tr>
+</table></div>
+
+<div class="cl info"><div class="cl-icon">ℹ</div><p><strong>monitorEvents(element, events):</strong> Console DevTools - monitora eventi su un elemento. Supporta <code>$0</code> (ultimo elemento selezionato). Usa <code>unmonitorEvents(element)</code> per fermare.</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v03','s03b')">← Precedente</button>
+<button class="nxt" onclick="showSub('v03','s03d')">Prossimo: Browser APIs →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: BROWSER APIs ─────── -->
+<div class="subview" id="s03d">
+<h2>Browser APIs</h2>
+<p>Le Browser API sono costrutti integrati nel browser che permettono di estendere la funzionalità delle pagine web.</p>
+
+<h3>Fetch API</h3>
+<div class="cb accent"><div class="cb-label">Fetch API</div><pre><span class="cm">// fetch restituisce una Promise</span>
+<span class="fn">fetch</span>(<span class="st">'https://api.example.com/data'</span>)
+  .then(res => res.<span class="fn">json</span>())
+  .then(data => console.log(data))
+  .<span class="fn">catch</span>(err => console.error(err));
+
+<span class="cm">// Con async/await</span>
+<span class="kw">async function</span> <span class="fn">getData</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">'/api/users'</span>);
+    <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> <span class="ob">Error</span>(<span class="st">`HTTP \${res.status}`</span>);
+    <span class="kw">return await</span> res.<span class="fn">json</span>();
+  } <span class="kw">catch</span>(e) { console.error(e); }
+}</pre></div>
+
+<h3>Geolocation API</h3>
+<div class="cb"><div class="cb-label">Geolocation</div><pre>navigator.geolocation.<span class="fn">getCurrentPosition</span>(
+  pos => console.log(pos.coords.latitude, pos.coords.longitude),
+  err => console.error(err)
+);
+<span class="cm">// watchPosition() per aggiornamenti continui</span></pre></div>
+
+<h3>Altre APIs principali</h3>
+<div class="tw"><table>
+<tr><th>API</th><th>Scopo</th><th>Accesso</th></tr>
+<tr><td class="ta">Canvas API</td><td class="tm">Grafica 2D programmatica</td><td class="tb"><code>canvas.getContext('2d')</code></td></tr>
+<tr><td class="ta">DOM API</td><td class="tm">Manipolazione struttura HTML</td><td class="tb"><code>document.*</code></td></tr>
+<tr><td class="ta">Fetch API</td><td class="tm">Richieste HTTP asincrone</td><td class="tb"><code>fetch(url)</code></td></tr>
+<tr><td class="ta">Geolocation API</td><td class="tm">Posizione del dispositivo</td><td class="tb"><code>navigator.geolocation</code></td></tr>
+<tr><td class="ta">Web Storage</td><td class="tm">localStorage / sessionStorage</td><td class="tb"><code>localStorage.setItem(k,v)</code></td></tr>
+</table></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v03','s03c')">← Precedente</button>
+<button class="nxt" onclick="showView('v04')">Prossimo: Debugging & Errors →</button>
+</div>
+</div>
+</div><!-- end v03 -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- DOMAIN 4: DEBUGGING & ERROR HANDLING -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="view" id="v04">
+<div class="subview visible" id="s04a">
+<div class="meta"><span>🐛 Dominio 4</span><span>⏱ 25 min</span><span>7% esame</span></div>
+<h1>Debugging &amp;<br><em>Error Handling</em></h1>
+
+<h2>Tipi di errori (8)</h2>
+<div class="tw"><table>
+<tr><th>Tipo</th><th>Causa</th><th>Esempio</th></tr>
+<tr><td class="ta">Error</td><td class="tm">Errore generico / base per custom errors</td><td class="tb"><code>new Error('msg')</code></td></tr>
+<tr><td class="ta">ReferenceError</td><td class="tm">Variabile non dichiarata</td><td class="tb"><code>undeclaredVar</code></td></tr>
+<tr><td class="ta">TypeError</td><td class="tm">Tipo sbagliato / null access</td><td class="tb"><code>null.property</code></td></tr>
+<tr><td class="ta">SyntaxError</td><td class="tm">Sintassi JS invalida</td><td class="tb"><code>JSON.parse('{bad}')</code></td></tr>
+<tr><td class="ta">RangeError</td><td class="tm">Valore fuori dal range permesso</td><td class="tb"><code>new Array(-1)</code></td></tr>
+<tr><td class="ta">URIError</td><td class="tm">URI malformato in decodeURI</td><td class="tb"><code>decodeURI('%')</code></td></tr>
+<tr><td class="ta">EvalError</td><td class="tm">Errore riguardante eval()</td><td class="tm">Raro</td></tr>
+<tr><td class="ta">InternalError</td><td class="tm">Errore interno JS engine</td><td class="tb">Stack overflow (ricorsione)</td></tr>
+</table></div>
+
+<h3>try / catch / finally</h3>
+<div class="cb accent"><div class="cb-label">error handling</div><pre><span class="kw">try</span> {
+  <span class="cm">// codice che potrebbe lanciare errore</span>
+  <span class="kw">const</span> data = <span class="ob">JSON</span>.<span class="fn">parse</span>(input);
+} <span class="kw">catch</span>(e) {
+  <span class="cm">// e.name: tipo dell'errore (es. 'SyntaxError')</span>
+  <span class="cm">// e.message: messaggio dell'errore</span>
+  console.error(e.name, e.message);
+} <span class="kw">finally</span> {
+  <span class="cm">// eseguito SEMPRE, con o senza errore</span>
+  cleanup();
+}
+
+<span class="cm">// Custom Error</span>
+<span class="kw">class</span> <span class="ob">ValidationError</span> <span class="kw">extends</span> <span class="ob">Error</span> {
+  <span class="kw">constructor</span>(message) {
+    <span class="kw">super</span>(message);
+    <span class="kw">this</span>.name = <span class="st">'ValidationError'</span>;
+  }
+}
+<span class="kw">throw new</span> <span class="ob">ValidationError</span>(<span class="st">'Email invalida'</span>);</pre></div>
+
+<div class="cl warn"><div class="cl-icon">⚠</div><p><strong>finally esegue sempre</strong>, anche se il catch rilancia l'errore con <code>throw</code>. Se c'è un <code>return</code> nel try e nel finally, vince il valore di finally.</p></div>
+
+<h2>Console API per debugging</h2>
+<div class="tw"><table>
+<tr><th>Metodo</th><th>Scopo</th><th>Livello log</th></tr>
+<tr><td class="ta">console.log()</td><td class="tm">Messaggio informativo</td><td class="tm">info</td></tr>
+<tr><td class="ta">console.error()</td><td class="tm">Messaggio di errore (rosso)</td><td class="tm">error</td></tr>
+<tr><td class="ta">console.warn()</td><td class="tm">Avvertimento (giallo)</td><td class="tm">warning</td></tr>
+<tr><td class="ta">console.table(data)</td><td class="tm">Visualizza array/oggetti come tabella</td><td class="tm">info</td></tr>
+<tr><td class="ta">console.assert(cond, msg)</td><td class="tm">Log solo se condizione è false</td><td class="tm">error</td></tr>
+<tr><td class="ta">console.group()</td><td class="tm">Raggruppa log successivi</td><td class="tm">info</td></tr>
+</table></div>
+
+<div class="btn-row">
+<button class="nxt" onclick="showView('v05')">Prossimo: Async Programming →</button>
+</div>
+</div>
+</div><!-- end v04 -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- DOMAIN 5: ASYNC PROGRAMMING -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="view" id="v05">
+<div class="subview visible" id="s05a">
+<div class="meta"><span>⏱ Dominio 5</span><span>⏱ 45 min</span><span>13% esame</span></div>
+<h1>Async<br><em>Programming</em></h1>
+<h2>Callbacks, Promises &amp; Async/Await</h2>
+
+<h3>Callbacks</h3>
+<div class="cb"><div class="cb-label">async callback</div><pre><span class="cm">// Callback asincrono: funzione passata come argomento</span>
+<span class="fn">setTimeout</span>(() => console.log(<span class="st">'dopo 1s'</span>), <span class="nm">1000</span>);
+
+<span class="cm">// Node.js pattern (error-first callback)</span>
+fs.<span class="fn">readFile</span>(<span class="st">'file.txt'</span>, <span class="st">'utf8'</span>, (err, data) => {
+  <span class="kw">if</span> (err) <span class="kw">throw</span> err;
+  console.log(data);
+});</pre></div>
+
+<h3>Promise</h3>
+<div class="cb accent"><div class="cb-label">Promise</div><pre><span class="cm">// Creare una Promise</span>
+<span class="kw">const</span> p = <span class="kw">new</span> <span class="ob">Promise</span>((resolve, reject) => {
+  <span class="kw">if</span> (success) <span class="fn">resolve</span>(data);
+  <span class="kw">else</span> <span class="fn">reject</span>(<span class="kw">new</span> <span class="ob">Error</span>(<span class="st">'failed'</span>));
+});
+
+<span class="cm">// Consumare una Promise</span>
+p.then(data => console.log(data))
+ .<span class="fn">catch</span>(err => console.error(err))
+ .finally(() => cleanup());
+
+<span class="cm">// Promise combinators</span>
+<span class="ob">Promise</span>.<span class="fn">all</span>([p1, p2, p3])         <span class="cm">// attende tutti — se uno fallisce, fallisce tutto</span>
+<span class="ob">Promise</span>.<span class="fn">allSettled</span>([p1, p2, p3]) <span class="cm">// attende tutti — non fallisce mai</span>
+<span class="ob">Promise</span>.<span class="fn">race</span>([p1, p2, p3])        <span class="cm">// vince il primo</span>
+<span class="ob">Promise</span>.<span class="fn">any</span>([p1, p2, p3])         <span class="cm">// vince il primo che risolve</span></pre></div>
+
+<h3>Async / Await</h3>
+<div class="cb warn"><div class="cb-label">async/await</div><pre><span class="kw">async function</span> <span class="fn">fetchUser</span>(id) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">`/users/\${id}`</span>);
+    <span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="kw">return</span> user;
+  } <span class="kw">catch</span>(e) {
+    console.error(e);
+  }
+}
+
+<span class="cm">// Una async function SEMPRE restituisce una Promise</span>
+<span class="kw">const</span> result = <span class="fn">fetchUser</span>(<span class="nm">1</span>); <span class="cm">// Promise, non il valore</span>
+<span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">fetchUser</span>(<span class="nm">1</span>); <span class="cm">// il valore (solo in async context)</span></pre></div>
+
+<div class="btn-row">
+<button class="nxt" onclick="showSub('v05','s05b')">Prossimo: Event Loop →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: EVENT LOOP ─────── -->
+<div class="subview" id="s05b">
+<h2>Event Loop</h2>
+<p>JavaScript è <strong>single-threaded</strong>. L'event loop permette l'esecuzione di codice asincrono tramite tre strutture: Call Stack, Message Queue e (per Promise) Microtask Queue.</p>
+
+<h3>Ordine di esecuzione</h3>
+<div class="cb danger"><div class="cb-label">ordine critico per esame</div><pre>console.log(<span class="st">'1. sync'</span>);
+
+<span class="fn">setTimeout</span>(() => console.log(<span class="st">'3. macrotask'</span>), <span class="nm">0</span>);
+
+<span class="ob">Promise</span>.<span class="fn">resolve</span>().<span class="fn">then</span>(() => console.log(<span class="st">'2. microtask'</span>));
+
+console.log(<span class="st">'1b. sync fine'</span>);
+<span class="cm">// Output: 1. sync → 1b. sync fine → 2. microtask → 3. macrotask</span></pre></div>
+
+<div class="tw"><table>
+<tr><th>Tipo</th><th>Coda</th><th>Priorità</th><th>Esempi</th></tr>
+<tr><td class="ta">Sincrono</td><td class="tm">Call Stack</td><td class="tg">Massima</td><td class="tm">Tutto il codice normale</td></tr>
+<tr><td class="ta">Microtask</td><td class="tm">Microtask Queue</td><td class="ty">Alta</td><td class="tm">Promise .then(), queueMicrotask()</td></tr>
+<tr><td class="ta">Macrotask</td><td class="tm">Message Queue</td><td class="tr">Bassa</td><td class="tm">setTimeout, setInterval, I/O</td></tr>
+</table></div>
+
+<div class="cl warn"><div class="cl-icon">⚠</div><p><strong>setTimeout(fn, 0) non è immediato.</strong> Il callback viene aggiunto alla Message Queue e processato solo quando il Call Stack è vuoto e tutti i microtask sono completati. Può richiedere più di 0ms.</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v05','s05a')">← Precedente</button>
+<button class="nxt" onclick="showView('v06')">Prossimo: Node.js →</button>
+</div>
+</div>
+</div><!-- end v05 -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- DOMAIN 6: NODE.JS -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="view" id="v06">
+<div class="subview visible" id="s06a">
+<div class="meta"><span>🖥 Dominio 6</span><span>⏱ 35 min</span><span>8% esame</span></div>
+<h1>Server Side<br><em>JavaScript</em></h1>
+<h2>Node.js — http &amp; fs</h2>
+<p>Node.js è un runtime JavaScript lato server che usa il V8 engine di Chrome. Non-blocking, event-driven, ideale per API e real-time apps.</p>
+
+<div class="cb"><div class="cb-label">http server</div><pre><span class="kw">const</span> http = <span class="fn">require</span>(<span class="st">'http'</span>);   <span class="cm">// core module</span>
+
+<span class="kw">const</span> server = http.<span class="fn">createServer</span>((req, res) => {
+  res.<span class="fn">writeHead</span>(<span class="nm">200</span>, { <span class="st">'Content-Type'</span>: <span class="st">'text/plain'</span> });
+  res.<span class="fn">end</span>(<span class="st">'Hello World'</span>);
+});
+server.<span class="fn">listen</span>(<span class="nm">3000</span>, () => console.log(<span class="st">'Listening on 3000'</span>));</pre></div>
+
+<div class="cb"><div class="cb-label">fs module</div><pre><span class="kw">const</span> fs = <span class="fn">require</span>(<span class="st">'fs'</span>);
+
+<span class="cm">// Asincrono (non blocca il thread)</span>
+fs.<span class="fn">readFile</span>(<span class="st">'file.txt'</span>, <span class="st">'utf8'</span>, (err, data) => {
+  <span class="kw">if</span> (err) <span class="kw">throw</span> err;
+  console.log(data);
+});
+
+<span class="cm">// Sincrono (blocca il thread — usare con cautela)</span>
+<span class="kw">const</span> data = fs.<span class="fn">readFileSync</span>(<span class="st">'file.txt'</span>, <span class="st">'utf8'</span>);</pre></div>
+
+<div class="btn-row">
+<button class="nxt" onclick="showSub('v06','s06b')">Prossimo: CLI & REPL →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: CLI ─────── -->
+<div class="subview" id="s06b">
+<h2>Node.js CLI &amp; REPL</h2>
+<div class="tw"><table>
+<tr><th>Comando</th><th>Funzione</th></tr>
+<tr><td class="ta">node script.js</td><td class="tm">Esegue il file script.js</td></tr>
+<tr><td class="ta">node --version</td><td class="tm">Mostra versione Node.js</td></tr>
+<tr><td class="ta">node</td><td class="tm">Apre REPL (Read Evaluate Print Loop)</td></tr>
+<tr><td class="ta">node -e "code"</td><td class="tm">Esegue codice inline</td></tr>
+<tr><td class="ta">node --inspect script.js</td><td class="tm">Abilita debugging remoto</td></tr>
+</table></div>
+
+<h3>REPL commands</h3>
+<div class="tw"><table>
+<tr><th>Comando REPL</th><th>Funzione</th></tr>
+<tr><td class="ta">.break</td><td class="tm">Interrompe input multiplo (= Ctrl+C)</td></tr>
+<tr><td class="ta">.clear</td><td class="tm">Reset contesto REPL</td></tr>
+<tr><td class="ta">.exit</td><td class="tm">Esce dal REPL (= Ctrl+D)</td></tr>
+<tr><td class="ta">.help</td><td class="tm">Mostra lista comandi</td></tr>
+<tr><td class="ta">.save file.js</td><td class="tm">Salva sessione REPL in file</td></tr>
+<tr><td class="ta">.load file.js</td><td class="tm">Carica file nel REPL</td></tr>
+</table></div>
+
+<div class="cl info"><div class="cl-icon">ℹ</div><p><code>__dirname</code> = path assoluto della directory del file corrente. <code>__filename</code> = path assoluto del file corrente. Disponibili solo in CommonJS, non in ES Modules.</p></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v06','s06a')">← Precedente</button>
+<button class="nxt" onclick="showSub('v06','s06c')">Prossimo: npm & Modules →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: NPM ─────── -->
+<div class="subview" id="s06c">
+<h2>npm &amp; Node.js Modules</h2>
+
+<h3>I 3 tipi di moduli Node.js</h3>
+<div class="tw"><table>
+<tr><th>Tipo</th><th>Descrizione</th><th>Come si usa</th></tr>
+<tr><td class="ta">Core modules</td><td class="tm">Built-in con Node.js (http, fs, path, events…)</td><td class="tb"><code>require('http')</code></td></tr>
+<tr><td class="ta">Local modules</td><td class="tm">File JS del progetto corrente</td><td class="tb"><code>require('./myModule')</code></td></tr>
+<tr><td class="ta">Third-party</td><td class="tm">Installati da npm registry</td><td class="tb"><code>require('express')</code></td></tr>
+</table></div>
+
+<h3>npm comandi principali</h3>
+<div class="tw"><table>
+<tr><th>Comando</th><th>Funzione</th></tr>
+<tr><td class="ta">npm init</td><td class="tm">Crea package.json</td></tr>
+<tr><td class="ta">npm install package</td><td class="tm">Installa come dependency</td></tr>
+<tr><td class="ta">npm install --save-dev pkg</td><td class="tm">Installa come devDependency</td></tr>
+<tr><td class="ta">npm install -g pkg</td><td class="tm">Installa globalmente</td></tr>
+<tr><td class="ta">npm list -g --depth=0</td><td class="tm">Lista package globali</td></tr>
+<tr><td class="ta">npm run script</td><td class="tm">Esegue script da package.json</td></tr>
+<tr><td class="ta">npm uninstall pkg</td><td class="tm">Disinstalla package</td></tr>
+</table></div>
+
+<h3>CommonJS Modules (Node.js)</h3>
+<div class="cb"><div class="cb-label">module.exports / require</div><pre><span class="cm">// helper.js — named exports</span>
+exports.add = (a, b) => a + b;
+exports.PI = <span class="nm">3.14</span>;
+
+<span class="cm">// helper.js — default export</span>
+module.exports = <span class="kw">function</span>(x) { <span class="kw">return</span> x * <span class="nm">2</span>; };
+
+<span class="cm">// app.js — import</span>
+<span class="kw">const</span> { add, PI } = <span class="fn">require</span>(<span class="st">'./helper'</span>);
+<span class="kw">const</span> double = <span class="fn">require</span>(<span class="st">'./helper'</span>);</pre></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v06','s06b')">← Precedente</button>
+<button class="nxt" onclick="showSub('v06','s06d')">Prossimo: Express & Frameworks →</button>
+</div>
+</div>
+
+<!-- ─────── SUB: EXPRESS ─────── -->
+<div class="subview" id="s06d">
+<h2>Express &amp; Frameworks</h2>
+
+<div class="cb accent"><div class="cb-label">Express.js basics</div><pre><span class="kw">const</span> express = <span class="fn">require</span>(<span class="st">'express'</span>);
+<span class="kw">const</span> app = <span class="fn">express</span>();
+
+<span class="cm">// Middleware</span>
+app.<span class="fn">use</span>(express.<span class="fn">json</span>());                <span class="cm">// parse JSON body</span>
+
+<span class="cm">// Routes</span>
+app.<span class="fn">get</span>(<span class="st">'/users'</span>, (req, res) => {
+  res.<span class="fn">json</span>([{ name: <span class="st">'Alice'</span> }]);
+});
+app.<span class="fn">post</span>(<span class="st">'/users'</span>, (req, res) => {
+  <span class="kw">const</span> user = req.body;
+  res.<span class="fn">status</span>(<span class="nm">201</span>).<span class="fn">json</span>(user);
+});
+
+app.<span class="fn">listen</span>(<span class="nm">3000</span>, () => console.log(<span class="st">'Server on 3000'</span>));</pre></div>
+
+<h3>package.json — campi chiave</h3>
+<div class="tw"><table>
+<tr><th>Campo</th><th>Descrizione</th></tr>
+<tr><td class="ta">name</td><td class="tm">Nome del package</td></tr>
+<tr><td class="ta">version</td><td class="tm">Versione semantica (semver)</td></tr>
+<tr><td class="ta">main</td><td class="tm">Entry point del modulo</td></tr>
+<tr><td class="ta">scripts</td><td class="tm">Comandi eseguibili con npm run</td></tr>
+<tr><td class="ta">dependencies</td><td class="tm">Package necessari in produzione</td></tr>
+<tr><td class="ta">devDependencies</td><td class="tm">Package solo per sviluppo</td></tr>
+</table></div>
+
+<div class="btn-row">
+<button class="nxt ghost" onclick="showSub('v06','s06c')">← Precedente</button>
+<button class="nxt" onclick="showView('v07')">Prossimo: Testing →</button>
+</div>
+</div>
+</div><!-- end v06 -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- DOMAIN 7: TESTING -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="view" id="v07">
+<div class="subview visible" id="s07a">
+<div class="meta"><span>🧪 Dominio 7</span><span>⏱ 25 min</span><span>7% esame</span></div>
+<h1>Testing</h1>
+
+<h2>Approcci e tipi di test</h2>
+<div class="tw"><table>
+<tr><th>Tipo</th><th>Descrizione</th></tr>
+<tr><td class="ta">Black-box testing</td><td class="tm">Testa funzionalità senza conoscere il codice interno. Focus sull'output.</td></tr>
+<tr><td class="ta">White-box testing</td><td class="tm">Testa con conoscenza della struttura interna. Focus sulla logica.</td></tr>
+<tr><td class="ta">Unit tests</td><td class="tm">Testa singole unità/funzioni in isolamento</td></tr>
+<tr><td class="ta">Integration tests</td><td class="tm">Testa interazione tra più componenti</td></tr>
+<tr><td class="ta">End-to-end tests</td><td class="tm">Testa l'intero flusso utente</td></tr>
+</table></div>
+
+<h3>Terminologia</h3>
+<div class="tw"><table>
+<tr><th>Termine</th><th>Significato</th></tr>
+<tr><td class="ta">CI/CD</td><td class="tm">Continuous Integration / Continuous Deployment</td></tr>
+<tr><td class="ta">Mock</td><td class="tm">Sostituto di una dipendenza reale nei test</td></tr>
+<tr><td class="ta">Stub</td><td class="tm">Implementazione minima per test</td></tr>
+<tr><td class="ta">Assertion</td><td class="tm">Verifica che un valore corrisponda all'atteso</td></tr>
+<tr><td class="ta">False positive</td><td class="tm">Test passa ma il codice è sbagliato</td></tr>
+<tr><td class="ta">False negative</td><td class="tm">Test fallisce ma il codice è corretto</td></tr>
+</table></div>
+
+<h3>Unit test pattern (con Jest-style)</h3>
+<div class="cb accent"><div class="cb-label">unit test pattern</div><pre><span class="cm">// Funzione da testare (app.js)</span>
+<span class="kw">function</span> <span class="fn">add</span>(a, b) { <span class="kw">return</span> a + b; }
+
+<span class="cm">// Test (app.test.js)</span>
+<span class="cm">// describe raggruppa test correlati</span>
+<span class="fn">describe</span>(<span class="st">'add function'</span>, () => {
+  <span class="cm">// it/test è un singolo test case</span>
+  <span class="fn">it</span>(<span class="st">'returns sum of two numbers'</span>, () => {
+    expect(<span class="fn">add</span>(<span class="nm">2</span>, <span class="nm">3</span>)).<span class="fn">toBe</span>(<span class="nm">5</span>);        <span class="cm">// strict equality ===</span>
+  });
+  <span class="fn">it</span>(<span class="st">'handles edge cases'</span>, () => {
+    expect(<span class="fn">add</span>(<span class="nm">0</span>, <span class="nm">0</span>)).<span class="fn">toBe</span>(<span class="nm">0</span>);
+    expect(<span class="fn">add</span>(-<span class="nm">1</span>, <span class="nm">1</span>)).<span class="fn">toBe</span>(<span class="nm">0</span>);
+    expect(<span class="fn">add</span>(<span class="kw">undefined</span>, <span class="nm">1</span>)).<span class="fn">toBeNaN</span>();
+  });
+});</pre></div>
+
+<h3>Matcher comuni</h3>
+<div class="tw"><table>
+<tr><th>Matcher</th><th>Confronta</th></tr>
+<tr><td class="ta">.toBe(val)</td><td class="tm">Uguaglianza stretta (===)</td></tr>
+<tr><td class="ta">.toEqual(val)</td><td class="tm">Deep equality (oggetti/array)</td></tr>
+<tr><td class="ta">.toBeNull()</td><td class="tm">È null</td></tr>
+<tr><td class="ta">.toBeDefined()</td><td class="tm">Non è undefined</td></tr>
+<tr><td class="ta">.toBeTruthy()</td><td class="tm">È truthy</td></tr>
+<tr><td class="ta">.toContain(item)</td><td class="tm">Array/stringa contiene item</td></tr>
+<tr><td class="ta">.toThrow(error)</td><td class="tm">La funzione lancia errore</td></tr>
+<tr><td class="ta">.toHaveLength(n)</td><td class="tm">Array/stringa ha lunghezza n</td></tr>
+<tr><td class="ta">.toBeGreaterThan(n)</td><td class="tm">Maggiore di n</td></tr>
+<tr><td class="ta">.toBeNaN()</td><td class="tm">È NaN</td></tr>
+</table></div>
+
+<div class="cl danger"><div class="cl-icon">🔴</div><p><strong>toBe vs toEqual:</strong> <code>expect({a:1}).toBe({a:1})</code> FALLISCE (reference). <code>expect({a:1}).toEqual({a:1})</code> PASSA (deep comparison). Per oggetti usare sempre <code>toEqual</code>.</p></div>
+
+<h3>False positives/negatives</h3>
+<div class="cb warn"><div class="cb-label">test efficaci vs inefficaci</div><pre><span class="cm">// ❌ FALSE POSITIVE: test passa sempre</span>
+<span class="fn">it</span>(<span class="st">'test async'</span>, () => {
+  <span class="fn">fetchData</span>().<span class="fn">then</span>(data => {
+    expect(data).toBeDefined(); <span class="cm">// NON viene mai eseguito!</span>
+  });
+});
+
+<span class="cm">// ✓ CORRETTO: usa async/await o done</span>
+<span class="fn">it</span>(<span class="st">'test async'</span>, <span class="kw">async</span> () => {
+  <span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">fetchData</span>();
+  expect(data).toBeDefined();
+});
+
+<span class="cm">// ✓ expect.assertions(n): verifica che n assert vengano eseguiti</span>
+<span class="fn">it</span>(<span class="st">'test async safe'</span>, <span class="kw">async</span> () => {
+  expect.<span class="fn">assertions</span>(<span class="nm">1</span>);
+  <span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">fetchData</span>();
+  expect(data).toBeDefined();
+});</pre></div>
+</div>
+</div><!-- end v07 -->
+
+</main>
+</div><!-- end layout -->
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('visible'));
+  document.getElementById(id).classList.add('visible');
+  document.querySelectorAll('.nav-item').forEach((b,i) => {
+    const ids = ['v01','v02','v03','v04','v05','v06','v07'];
+    b.classList.toggle('active', ids[i] === id);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showSub(viewId, subId) {
+  const view = document.getElementById(viewId);
+  if (!view.classList.contains('visible')) showView(viewId);
+  view.querySelectorAll('.subview').forEach(s => s.classList.remove('visible'));
+  document.getElementById(subId).classList.add('visible');
+  document.querySelectorAll('.nav-sub').forEach(s => {
+    s.classList.toggle('active', s.getAttribute('onclick') && s.getAttribute('onclick').includes(subId));
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
