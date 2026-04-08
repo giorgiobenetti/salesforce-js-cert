@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Cert Quiz — Parte 1: Variables, Objects, Browser</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080c;--s1:#0d0f16;--s2:#13161f;--s3:#1a1e2a;--border:#252a3a;--accent:#4fffb0;--accent2:#ffbe3d;--accent3:#ff5f7e;--blue:#6eb3ff;--purple:#c084fc;--text:#dde3f5;--muted:#5a6280;--muted2:#7a82a0;--code:#c5d0ee;--green:#4fffb0;--red:#ff5f7e;--yellow:#ffbe3d;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh;}
+aside{background:var(--s1);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.sidebar-top{padding:1rem 1.2rem;border-bottom:1px solid var(--border);}
+.logo{font-size:.82rem;font-weight:800;color:var(--accent);}
+.logo span{color:var(--muted);font-weight:400;}
+.gstats{padding:.7rem 1.2rem;border-bottom:1px solid var(--border);display:flex;gap:1rem;}
+.gs{text-align:center;flex:1;}
+.gsv{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--accent);}
+.gsl{font-family:'JetBrains Mono',monospace;font-size:.52rem;color:var(--muted);}
+.slabel{font-family:'JetBrains Mono',monospace;font-size:.53rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:.6rem 1.2rem .2rem;}
+.db{display:flex;align-items:center;gap:.5rem;padding:.48rem 1.2rem;cursor:pointer;transition:all .15s;border-left:2px solid transparent;font-size:.73rem;color:var(--muted2);font-weight:600;border:none;background:transparent;width:100%;text-align:left;}
+.db:hover{color:var(--text);background:var(--s2);}
+.db.active{color:var(--accent);border-left:2px solid var(--accent);background:rgba(79,255,176,.04);}
+.dpct{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.57rem;background:var(--s3);padding:.1rem .35rem;border-radius:3px;color:var(--muted);}
+.db.active .dpct{color:var(--accent);background:rgba(79,255,176,.1);}
+.dbar{display:flex;gap:.18rem;padding:.12rem 1.2rem .48rem;}
+.dseg{height:3px;flex:1;border-radius:2px;background:var(--border);transition:background .3s;}
+.dseg.lit{background:var(--accent);}
+.sbottom{padding:.8rem 1.2rem;border-top:1px solid var(--border);margin-top:auto;}
+.modes{display:flex;gap:.4rem;}
+.mbtn{flex:1;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.38rem .25rem;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;text-align:center;}
+.mbtn:hover{color:var(--text);}
+.mbtn.active{border-color:var(--yellow);color:var(--yellow);background:rgba(255,190,61,.06);}
+main{padding:2rem 2rem 6rem;max-width:860px;}
+.dh{margin-bottom:1.4rem;padding-bottom:.8rem;border-bottom:1px solid var(--border);}
+.dh-tag{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem;}
+.dh-title{font-size:1.6rem;font-weight:800;color:#fff;margin-bottom:.3rem;}
+.dh-meta{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);display:flex;gap:1.2rem;}
+.pb{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:.65rem .9rem;display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem;}
+.pt{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.pf{height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:2px;transition:width .4s;}
+.ptxt{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);white-space:nowrap;}
+.pscore{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--accent);font-weight:700;white-space:nowrap;}
+.sp{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:1.3rem;text-align:center;margin-bottom:1.3rem;display:none;}
+.sp.show{display:block;}
+.sbig{font-size:3rem;font-weight:800;color:var(--accent);font-family:'JetBrains Mono',monospace;}
+.sbars{display:flex;gap:.38rem;justify-content:center;margin:.7rem 0;}
+.sseg{height:5px;width:20px;border-radius:3px;background:var(--border);transition:background .3s;}
+.sseg.lit{background:var(--accent);}
+.smsg{font-size:.8rem;color:var(--text);margin-bottom:.7rem;}
+.rbtn{font-family:'JetBrains Mono',monospace;font-size:.66rem;padding:.45rem 1.1rem;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--accent);cursor:pointer;transition:all .15s;}
+.rbtn:hover{background:rgba(79,255,176,.08);border-color:var(--accent);}
+.qcard{background:var(--s1);border:1px solid var(--border);border-radius:8px;margin-bottom:1rem;overflow:hidden;transition:border-color .2s;}
+.qcard:hover{border-color:var(--border2);}
+.qcard.c{border-color:rgba(79,255,176,.28);}
+.qcard.w{border-color:rgba(255,95,126,.28);}
+.qhdr{display:flex;align-items:center;gap:.65rem;padding:.55rem .9rem .3rem;}
+.qnum{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--muted);}
+.qtag{font-family:'JetBrains Mono',monospace;font-size:.55rem;padding:.09rem .4rem;border-radius:2px;border:1px solid var(--border);color:var(--muted);}
+.qtag.code{color:var(--blue);border-color:rgba(110,179,255,.3);background:rgba(110,179,255,.06);}
+.qtag.tricky{color:var(--yellow);border-color:rgba(255,190,61,.3);background:rgba(255,190,61,.06);}
+.qtag.scenario{color:var(--purple);border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.06);}
+.qdiff{margin-left:auto;font-size:.7rem;}
+.qbody{padding:.3rem .9rem .9rem;}
+.qtext{font-size:.9rem;line-height:1.65;color:var(--text);margin-bottom:.75rem;white-space:pre-line;}
+.cblk{background:#040507;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:4px;padding:.8rem .95rem;margin-bottom:.75rem;overflow-x:auto;}
+.cblk pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.72;color:var(--code);white-space:pre;}
+.kw{color:var(--blue)}.fn{color:var(--yellow)}.st{color:var(--green)}.cm{color:#3a4060;font-style:italic}.nm{color:#ff8c69}.ob{color:var(--purple)}
+.opts{display:flex;flex-direction:column;gap:.4rem;}
+.opt{font-family:'JetBrains Mono',monospace;font-size:.73rem;padding:.6rem .85rem;border-radius:4px;border:1px solid var(--border);background:var(--s2);color:var(--text);cursor:pointer;transition:all .15s;text-align:left;line-height:1.4;}
+.opt:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:rgba(79,255,176,.04);}
+.opt.c{border-color:var(--green);background:rgba(79,255,176,.08);color:var(--green);}
+.opt.w{border-color:var(--red);background:rgba(255,95,126,.08);color:var(--red);}
+.opt.rv{border-color:rgba(79,255,176,.35);background:rgba(79,255,176,.03);color:rgba(79,255,176,.55);}
+.opt:disabled{cursor:not-allowed;}
+.fb{margin-top:.65rem;padding:.6rem .85rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.7rem;line-height:1.55;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(79,255,176,.07);color:var(--green);border:1px solid rgba(79,255,176,.2);}
+.fb.ko{background:rgba(255,95,126,.07);color:var(--red);border:1px solid rgba(255,95,126,.2);}
+.exam-banner{background:rgba(255,190,61,.06);border:1px solid rgba(255,190,61,.25);border-radius:6px;padding:.6rem .9rem;margin-bottom:1.1rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;color:var(--yellow);display:none;align-items:center;gap:.65rem;}
+.exam-banner.show{display:flex;}
+@media(max-width:768px){.layout{grid-template-columns:1fr;}aside{position:relative;height:auto;}main{padding:1rem 1rem 4rem;}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="sidebar-top"><div class="logo">JS Cert <span>/ Quiz Parte 1</span></div></div>
+  <div class="gstats">
+    <div class="gs"><div class="gsv" id="gT">0</div><div class="gsl">risposte</div></div>
+    <div class="gs"><div class="gsv" id="gC" style="color:var(--green)">0</div><div class="gsl">corrette</div></div>
+    <div class="gs"><div class="gsv" id="gP">—</div><div class="gsl">score</div></div>
+  </div>
+  <div class="slabel">Domini</div>
+  <button class="db active" id="db0" onclick="showD(0)">📦 Variables & Types<span class="dpct">23%</span></button>
+  <div class="dbar" id="dp0"></div>
+  <button class="db" id="db1" onclick="showD(1)">⚙️ Objects, Functions & Classes<span class="dpct">25%</span></button>
+  <div class="dbar" id="dp1"></div>
+  <button class="db" id="db2" onclick="showD(2)">🌐 Browser & Events<span class="dpct">17%</span></button>
+  <div class="dbar" id="dp2"></div>
+  <div class="sbottom">
+    <div class="slabel" style="padding:.3rem 0 .45rem">Modalità</div>
+    <div class="modes">
+      <button class="mbtn active" id="mS" onclick="setMode('study')">📖 Studio</button>
+      <button class="mbtn" id="mE" onclick="setMode('exam')">⏱ Esame</button>
+      <button class="mbtn" id="mW" onclick="showWrong()">🔁 Sbagliate</button>
+    </div>
+  </div>
+</aside>
+<main>
+  <div class="exam-banner" id="eBanner">⏱ Simulazione — <span id="eTimer">105:00</span></div>
+  <div id="dHeader"></div>
+  <div class="pb"><div class="pt"><div class="pf" id="pFill" style="width:0%"></div></div><div class="ptxt" id="pTxt">0/0</div><div class="pscore" id="pScore">—</div></div>
+  <div class="sp" id="scoreP">
+    <div class="sbig" id="sBig">—</div>
+    <div class="sbars" id="sBars"></div>
+    <div class="smsg" id="sMsg"></div>
+    <button class="rbtn" onclick="resetD()">↺ Riprova dominio</button>
+  </div>
+  <div id="qList"></div>
+</main>
+</div>
+<script>
+const Q=(q,o,c,fb,tag,diff,code)=>({q,o,c:Array.isArray(c)?c:[c],fb,tag,diff,code:code||null});
+
+const D0=[
+Q("Cosa stampa questo codice?",["ReferenceError","undefined","null","5"],1,"✓ var viene hoisted con valore undefined. Accederla prima della dichiarazione non lancia errore ma ritorna undefined.","code","hard",
+`console.log(x);
+var x = 5;`),
+Q("Cosa stampa questo codice?",["ReferenceError","undefined","5","null"],0,"✓ let è nella TDZ (Temporal Dead Zone). Accederlo prima della dichiarazione lancia ReferenceError, non undefined.","code","hard",
+`console.log(x);
+let x = 5;`),
+Q("Qual è il risultato?",["'53'","8","53","TypeError"],0,"✓ L'operatore + con una stringa esegue concatenazione. '5' + 3 converte 3 in stringa → '53'.","code","medium",
+`console.log('5' + 3);`),
+Q("Quale output?",["2","'23'","NaN","TypeError"],0,"✓ Operatori aritmetici diversi da + coercono a Number. '5' - 3 → 5 - 3 = 2.","code","medium",
+`console.log('5' - 3);`),
+Q("Cosa stampa questo codice?",["true","false","undefined","TypeError"],1,"✓ NaN non è uguale a nulla, incluso se stesso. NaN === NaN è false. Usa Number.isNaN() per verificare.","tricky","hard",
+`console.log(NaN === NaN);`),
+Q("typeof null ritorna?",["'null'","'undefined'","'object'","'boolean'"],2,"✓ typeof null === 'object' è un bug storico di JavaScript mantenuto per compatibilità. Per verificare null usa value === null.","tricky","hard",null),
+Q("Cosa stampa?",["true","false","TypeError","undefined"],0,"✓ ' ' (stringa con spazio) è truthy. Solo '' (stringa vuota) è falsy. Boolean(' ') = true.","tricky","hard",
+`console.log(Boolean(' '));`),
+Q("Quale output produce?",["0","'default'","null","undefined"],0,"✓ ?? (nullish coalescing) restituisce destra solo se sinistra è null o undefined. 0 non è null/undefined, quindi ritorna 0.","tricky","hard",
+`const val = 0 ?? 'default';
+console.log(val);`),
+Q("Cosa stampa questo codice?",["3","undefined","ReferenceError","0"],2,"✓ let ha block scope. Dichiarata nel for loop, i non è accessibile fuori dal blocco. Lancia ReferenceError.","code","hard",
+`for (let i = 0; i < 3; i++) {}
+console.log(i);`),
+Q("Quale output?",["3","undefined","ReferenceError","0"],0,"✓ var ha function scope (non block scope). Dopo il loop, i è ancora accessibile e vale 3.","tricky","hard",
+`for (var i = 0; i < 3; i++) {}
+console.log(i);`),
+Q("Cosa stampa questo codice?",["[1,2,3,4,5]","[[1,2],[3,[4,5]]]","[1,2,3,[4,5]]","TypeError"],0,"✓ flat(Infinity) appiattisce tutti i livelli annidati.","code","medium",
+`const arr = [1, [2, [3, [4, [5]]]]];
+console.log(arr.flat(Infinity));`),
+Q("Quale output produce?",["false","true","TypeError","undefined"],0,"✓ includes() usa SameValueZero (simile a ===). La stringa '2' non è uguale al numero 2.","tricky","hard",
+`const arr = [1, 2, 3];
+console.log(arr.includes('2'));`),
+Q("Cosa stampa questo codice?",["[3,2,1]","[1,2,3]","[2,1,3]","TypeError"],0,"✓ sort((a,b) => b-a) ordina decrescente. L'array originale viene modificato in-place.","code","hard",
+`const arr = [1, 3, 2];
+arr.sort((a, b) => b - a);
+console.log(arr);`),
+Q("sort() senza comparator su [10,9,2]?",["[10,2,9]","[2,9,10]","[9,10,2]","TypeError"],0,"✓ sort() senza comparator ordina come stringhe. '10' < '2' come stringa. Risultato: [10, 2, 9].","tricky","hard",
+`const arr = [10, 9, 2];
+arr.sort();
+console.log(arr);`),
+Q("Quale output?",["6","3","NaN","undefined"],0,"✓ reduce() con valore iniziale 0: 0+1=1, 1+2=3, 3+3=6.","code","easy",
+`const sum = [1,2,3].reduce((acc,curr) => acc+curr, 0);
+console.log(sum);`),
+Q("Cosa stampa?",["'object'","'null'","'undefined'","'boolean'"],0,"✓ typeof null ritorna 'object'. Bug storico di JS.",null,"medium",
+`console.log(typeof null);`),
+Q("Quale output produce?",["'string'","'number'","'boolean'","'bigint'"],3,"✓ BigInt è un tipo primitivo distinto. typeof 42n === 'bigint'.","code","medium",
+`const big = 42n;
+console.log(typeof big);`),
+Q("Cosa stampa questo codice?",["TypeError","undefined","null","'Roma'"],1,"✓ Optional chaining (?.) restituisce undefined invece di TypeError quando il valore a sinistra è null/undefined.","code","medium",
+`const p = { name: 'Alice' };
+console.log(p.address?.city);`),
+Q("Quale output?",["'1'","1","'string'","true"],0,"✓ Template literal converte il valore in stringa. typeof è 'string'. Il valore è '1'.",null,"medium",
+"const x = `${1}`;\nconsole.log(x);"),
+Q("Cosa stampa questo codice?",["'{\"name\":\"Alice\"}'","'{ name: Alice }'","TypeError","undefined"],0,"✓ JSON.stringify converte l'oggetto in stringa JSON. Le chiavi e i valori stringa usano doppie virgolette.","code","easy",
+`const obj = { name: 'Alice' };
+console.log(JSON.stringify(obj));`),
+Q("Quale output produce map()?",["[2,4,6]","[1,2,3]","[1,4,9]","TypeError"],0,"✓ map() crea un nuovo array applicando la funzione a ogni elemento. x*2 per [1,2,3] → [2,4,6].","code","easy",
+`const r = [1,2,3].map(x => x * 2);
+console.log(r);`),
+Q("Cosa stampa filter()?",["[1,3]","[1,2,3]","[2]","TypeError"],0,"✓ filter() crea nuovo array con elementi che passano il test. x !== 2 → [1,3].","code","easy",
+`const r = [1,2,3].filter(x => x !== 2);
+console.log(r);`),
+Q("Quale output produce some()?",["true","false","NaN","TypeError"],1,"✓ some() ritorna true se almeno uno supera il test. Tutti ≤ 5, nessuno passa x > 5 → false.","code","medium",
+`console.log([1,2,3].some(x => x > 5));`),
+Q("Cosa stampa findIndex()?",["5","0","undefined","TypeError"],0,"✓ findIndex() ritorna l'indice del primo elemento che supera il test. 6 è all'indice 5.","code","medium",
+`const idx = [1,2,3,4,5,6].findIndex(x => x > 5);
+console.log(idx);`),
+Q("Cosa stampa questo codice?",["'33'","33","'123'","TypeError"],0,"✓ Valutazione sinistra-destra: 1+2=3 (numeri), poi 3+'3'='33' (string concat).","tricky","hard",
+`console.log(1 + 2 + '3');`),
+Q("Quale output?",["'123'","6","'6'","TypeError"],0,"✓ '1'+2 → '12', poi '12'+3 → '123'. Il + con stringhe esegue sempre concatenazione.","tricky","hard",
+`console.log('1' + 2 + 3);`),
+Q("Cosa stampa?",["true","false","null","undefined"],0,"✓ null == undefined è true con loose equality. Ma null !== undefined (strict).","tricky","hard",
+`console.log(null == undefined);`),
+Q("Quale output produce?",["[3,1,2]","[1,2,3]","TypeError","[1,2]"],0,"✓ splice(0,0,3) inserisce 3 all'indice 0 senza rimuovere elementi. L'array diventa [3,1,2].","code","hard",
+`const arr = [1, 2];
+arr.splice(0, 0, 3);
+console.log(arr);`),
+Q("Cosa stampa at(-1)?",["6","1","undefined","TypeError"],0,"✓ at(-1) ritorna l'ultimo elemento. [1,2,3,4,5,6].at(-1) = 6.","code","medium",
+`console.log([1,2,3,4,5,6].at(-1));`),
+Q("Quale output di join(' ')?",["'1 2 3'","'1,2,3'","[1,2,3]","TypeError"],0,"✓ join(' ') converte array in stringa separando con spazio.","code","easy",
+`console.log([1,2,3].join(' '));`),
+Q("Cosa stampa every()?",["true","false","undefined","TypeError"],0,"✓ every() ritorna true se TUTTI passano il test. [2,4,6] sono tutti pari → true.","code","easy",
+`console.log([2,4,6].every(x => x % 2 === 0));`),
+Q("Cosa stampa spread?",["'Roma'","'Milano'","undefined","TypeError"],0,"✓ Spread di oggetti: proprietà duplicate vengono sovrascritte dall'ultimo. city='Roma' sovrascrive 'Milano'.","tricky","hard",
+`const a = { city: 'Milano' };
+const b = { city: 'Roma' };
+console.log({...a, ...b}.city);`),
+Q("Quale output del destructuring?",["'Alice'","'Unknown'","undefined","TypeError"],0,"✓ name='Alice' è presente nell'oggetto, il default 'Unknown' non viene usato.","code","medium",
+`const {name='Unknown'} = {name:'Alice'};
+console.log(name);`),
+Q("Cosa stampa rest operator?",["[2,3,4,5]","[1,2,3,4,5]","[2,3,4]","1"],0,"✓ Array destructuring con rest. first=1, rest=[2,3,4,5].","code","medium",
+`const [first, ...rest] = [1,2,3,4,5];
+console.log(rest);`),
+Q("Quale output di 1/0?",["Infinity","-Infinity","NaN","TypeError"],0,"✓ 1/0 in JS = Infinity. Solo 0/0 = NaN. Non viene lanciato errore per divisione per zero.","tricky","hard",
+`console.log(1 / 0);`),
+Q("Cosa stampa Array.isArray(null)?",["true","false","TypeError","undefined"],1,"✓ Array.isArray(null) ritorna false. null non è un array anche se typeof null === 'object'.","code","medium",
+`console.log(Array.isArray(null));`),
+Q("Quale output produce?",["true","false","TypeError","undefined"],1,"✓ Symbol() crea sempre un valore unico. Symbol('id') === Symbol('id') è false.","tricky","hard",
+`const s1 = Symbol('id');
+const s2 = Symbol('id');
+console.log(s1 === s2);`),
+Q("Cosa stampa Object.keys()?",["['name','age']","['Alice',30]","undefined","TypeError"],0,"✓ Object.keys() ritorna un array con i nomi delle proprietà enumerabili dell'oggetto.","code","easy",
+`const obj = { name: 'Alice', age: 30 };
+console.log(Object.keys(obj));`),
+Q("Cosa stampa JSON.parse con stringa invalida?",["null","SyntaxError","undefined","TypeError"],1,"✓ JSON.parse con stringa malformata lancia SyntaxError. Usa sempre try/catch attorno a JSON.parse.","tricky","hard",
+`try {
+  JSON.parse('{invalid}');
+} catch(e) {
+  console.log(e.name);
+}`)
+];
+
+const D1=[
+Q("Cosa stampa questo codice?",["'Alice'","TypeError","undefined","window.name"],0,"✓ Metodi regolari hanno this riferito all'oggetto. person.greet() → this.name = 'Alice'.","code","easy",
+`const person = {
+  name: 'Alice',
+  greet() { return this.name; }
+};
+console.log(person.greet());`),
+Q("Arrow function come metodo?",["'Alice'","undefined","TypeError","''"],2,"✓ Arrow functions non hanno this proprio. Dentro un metodo arrow, this è il contesto lessicale (global/undefined strict).","tricky","hard",
+`const person = {
+  name: 'Alice',
+  greet: () => this?.name ?? 'NO THIS'
+};
+console.log(person.greet());`),
+Q("Cosa stampa hoisting?",["5","TypeError","undefined","ReferenceError"],0,"✓ Function declarations vengono hoisted completamente. Puoi chiamarle prima della definizione.","code","hard",
+`console.log(add(2, 3));
+function add(a, b) { return a + b; }`),
+Q("Function expression con var?",["TypeError","10","undefined","ReferenceError"],0,"✓ Function expressions NON vengono hoisted come funzione. var double è undefined. double(5) → TypeError.","tricky","hard",
+`console.log(double(5));
+var double = function(x) { return x * 2; };`),
+Q("Cosa stampa bind()?",["'Alice'","'Bob'","undefined","TypeError"],0,"✓ bind() crea una funzione con this fisso. Anche chiamandola con altri contesti, this rimane p1.","code","medium",
+`function greet() { return this.name; }
+const p1 = { name: 'Alice' };
+const p2 = { name: 'Bob' };
+const bound = greet.bind(p1);
+console.log(bound());`),
+Q("Cosa stampa call()?",["15","10","5","TypeError"],0,"✓ call() invoca subito con this specificato. Gli argomenti vengono passati separatamente. 3*5=15.","code","medium",
+`function multiply(a, b) { return a * b; }
+console.log(multiply.call(null, 3, 5));`),
+Q("Closure con var in loop?",["'0 1 2'","'3 3 3'","'0 0 0'","TypeError"],1,"✓ var condivide un unico binding. Quando le funzioni vengono eseguite, il loop è finito e i=3. Tutti i closure vedono 3.","tricky","hard",
+`const fns = [];
+for (var i = 0; i < 3; i++) {
+  fns.push(() => i);
+}
+console.log(fns[0](), fns[1](), fns[2]());`),
+Q("Closure con let in loop?",["'0 1 2'","'3 3 3'","'0 0 0'","TypeError"],0,"✓ let crea un binding per ogni iterazione. Ogni closure cattura il suo valore di i (0, 1, 2).","tricky","hard",
+`const fns = [];
+for (let i = 0; i < 3; i++) {
+  fns.push(() => i);
+}
+console.log(fns[0](), fns[1](), fns[2]());`),
+Q("Cosa stampa la classe?",["'Alice is 30'","TypeError","undefined","'[object Object]'"],0,"✓ La classe Person ha il metodo describe(). new Person('Alice',30).describe() ritorna la stringa formattata.","code","easy",
+`class Person {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+  describe() { return \`\${this.name} is \${this.age}\`; }
+}
+console.log(new Person('Alice', 30).describe());`),
+Q("Ereditarietà: metodo sovrascitto?",["'Rex says Woof!'","'Rex makes a sound'","TypeError","undefined"],0,"✓ Dog.speak() sovrascrive Animal.speak(). dog.speak() chiama il metodo della sottoclasse.","code","medium",
+`class Animal {
+  constructor(name) { this.name = name; }
+  speak() { return \`\${this.name} makes a sound\`; }
+}
+class Dog extends Animal {
+  speak() { return \`\${this.name} says Woof!\`; }
+}
+console.log(new Dog('Rex').speak());`),
+Q("instanceof con ereditarietà?",["true","false","TypeError","undefined"],0,"✓ dog instanceof Animal è true perché Dog estende Animal. instanceof verifica la catena dei prototipi.","code","easy",
+`class Animal {}
+class Dog extends Animal {}
+const dog = new Dog();
+console.log(dog instanceof Animal);`),
+Q("typeof una classe?",["'function'","'object'","'class'","'undefined'"],0,"✓ typeof per una classe ritorna 'function'. Le classi sono syntactic sugar sulle funzioni costruttore.","tricky","medium",
+`class MyClass {}
+console.log(typeof MyClass);`),
+Q("IIFE module pattern?",["42","undefined","TypeError","null"],0,"✓ L'IIFE crea uno scope privato. _secret non è accessibile dall'esterno, ma il metodo get() lo espone tramite closure.","code","hard",
+`const module = (() => {
+  const _secret = 42;
+  return { get: () => _secret };
+})();
+console.log(module.get());`),
+Q("Proprietà privata IIFE?",["undefined","42","TypeError","ReferenceError"],0,"✓ _secret è privato nel closure. module._secret è undefined perché non è una proprietà dell'oggetto ritornato.","tricky","hard",
+`const module = (() => {
+  const _secret = 42;
+  return { get: () => _secret };
+})();
+console.log(module._secret);`),
+Q("Getter in una classe?",["30","'Alice'","TypeError","undefined"],0,"✓ I getter si accedono come proprietà (senza ()). person.info chiama il getter.","code","medium",
+`class Person {
+  constructor(n, a) { this.name=n; this.age=a; }
+  get info() { return this.age; }
+}
+const p = new Person('Alice', 30);
+console.log(p.info);`),
+Q("Currying?",["15","TypeError","NaN","undefined"],0,"✓ add(5) ritorna b => 5+b. Chiamata con 10 ritorna 15.","code","hard",
+`const add = a => b => a + b;
+console.log(add(5)(10));`),
+Q("Campo privato (#)?",["'private'","TypeError","undefined","null"],0,"✓ I campi privati (#) sono accessibili solo dentro la classe. getValue() può accedere a #privateField.","code","hard",
+`class MyClass {
+  #privateField = 'private';
+  getValue() { return this.#privateField; }
+}
+console.log(new MyClass().getValue());`),
+Q("Map.size?",["3","5","TypeError","undefined"],0,"✓ Map.size ritorna il numero di entry. 3 entry (stringa, numero e boolean come chiavi).","code","medium",
+`const map = new Map();
+map.set('name', 'Alice');
+map.set(42, 'number');
+map.set(true, 'boolean');
+console.log(map.size);`),
+Q("Set con duplicati?",["3","5","4","TypeError"],0,"✓ Set memorizza valori unici. new Set([1,2,3,2,1]) → {1,2,3}. size = 3.","code","easy",
+`const set = new Set([1, 2, 3, 2, 1]);
+console.log(set.size);`),
+Q("Generator: primo next()?",["{ value:1, done:false }","1","TypeError","undefined"],0,"✓ Generator (function*): next() avanza al prossimo yield. Primo next() → { value: 1, done: false }.","code","hard",
+`function* gen() {
+  yield 1;
+  yield 2;
+}
+const g = gen();
+console.log(JSON.stringify(g.next()));`),
+Q("super() in sottoclasse?",["'Rex'","TypeError prima di super","undefined","'Dog'"],0,"✓ super() va chiamato prima di accedere a this. Qui viene chiamato correttamente e imposta this.name = 'Rex'.","code","medium",
+`class Animal {
+  constructor(name) { this.name = name; }
+}
+class Dog extends Animal {
+  constructor(name) { super(name); }
+}
+console.log(new Dog('Rex').name);`),
+Q("Array.from() su oggetto array-like?",["[1,2,3]","{ 0:1,1:2,2:3 }","TypeError","[object Object]"],0,"✓ Array.from() crea un array da oggetti array-like (con length e indici numerici).","code","medium",
+`const like = { length: 3, 0: 1, 1: 2, 2: 3 };
+console.log(Array.from(like));`),
+Q("apply() con array di argomenti?",["10","NaN","undefined","TypeError"],0,"✓ apply() come call() ma gli argomenti sono in un array. multiply.apply(null, [2,5]) = 2*5 = 10.","code","medium",
+`function multiply(a, b) { return a * b; }
+console.log(multiply.apply(null, [2, 5]));`),
+Q("Funzione ricorsiva: fattoriale?",["120","5","1","Infinity"],0,"✓ fact(5) = 5*4*3*2*1 = 120. Il caso base n<=1 ritorna 1.","code","medium",
+`function fact(n) {
+  if (n <= 1) return 1;
+  return n * fact(n - 1);
+}
+console.log(fact(5));`),
+Q("Object.create(proto)?",["'Romeo'","undefined","TypeError","null"],0,"✓ Object.create(proto) crea oggetto con proto come prototype. Le proprietà di proto sono accessibili.","code","hard",
+`const proto = { greet() { return this.name; }};
+const obj = Object.create(proto);
+obj.name = 'Romeo';
+console.log(obj.greet());`),
+Q("Spread che sovrascrive?",["'Bob'","'Alice'","undefined","TypeError"],0,"✓ {...a,...b}: proprietà di b sovrascrivono quelle di a con lo stesso nome. name='Bob' vince.","tricky","hard",
+`const a = { name: 'Alice', city: 'Roma' };
+const b = { name: 'Bob' };
+console.log({...a, ...b}.name);`),
+Q("Destructuring oggetto?",["'Alice'","undefined","TypeError","null"],0,"✓ Destructuring estrae la proprietà name='Alice' dall'oggetto.","code","easy",
+`const { name, age } = { name: 'Alice', age: 30 };
+console.log(name);`),
+Q("super.greet() in sottoclasse?",["'Alice'","TypeError","undefined","null"],0,"✓ super.greet() chiama il metodo greet() della classe padre. Riusa la logica del padre.","code","medium",
+`class Animal {
+  constructor(n) { this.name = n; }
+  greet() { return this.name; }
+}
+class Dog extends Animal {
+  greet() { return super.greet(); }
+}
+console.log(new Dog('Alice').greet());`),
+Q("Getter formattato?",["'Alice, 30'","30","TypeError","undefined"],0,"✓ Il getter info ritorna una stringa formattata. p.info (senza parentesi) chiama il getter.","code","medium",
+`class Person {
+  constructor(n, a) { this.name=n; this.age=a; }
+  get info() { return \`\${this.name}, \${this.age}\`; }
+}
+console.log(new Person('Alice', 30).info);`),
+Q("Decorator pattern: wrapper?",["Logga before e after + chiama la funzione","TypeError","Non cambia nulla","Logga solo 'before'"],0,"✓ Il decorator wrappa la funzione originale. Esegue codice prima, chiama la funzione, esegue codice dopo.","code","hard",
+`function log(fn) {
+  return function(...args) {
+    console.log('before');
+    const r = fn(...args);
+    console.log('after');
+    return r;
+  };
+}
+const logged = log(() => {});
+logged();`)
+];
+
+const D2=[
+Q("Event bubbling: click su #inner?",["'inner' poi 'outer'","'outer' poi 'inner'","Solo 'inner'","Solo 'outer'"],0,"✓ Con bubbling (default): evento parte da #inner (target), poi risale al parent #outer.","code","medium",
+`outer.addEventListener('click', () => console.log('outer'));
+inner.addEventListener('click', () => console.log('inner'));`),
+Q("Event capturing?",["'outer' poi 'inner'","'inner' poi 'outer'","Solo 'outer'","TypeError"],0,"✓ Con useCapture=true (capturing): l'evento scende dall'alto. Outer viene processato prima di inner.","code","hard",
+`outer.addEventListener('click', () => console.log('outer'), true);
+inner.addEventListener('click', () => console.log('inner'), true);`),
+Q("stopPropagation() cosa fa?",["Ferma bubbling, il link naviga ancora","Ferma bubbling E navigazione","Ferma solo la navigazione","Non fa nulla"],0,"✓ stopPropagation() ferma propagazione. NON previene l'azione default. Il link naviga ancora.","code","hard",
+`link.addEventListener('click', e => {
+  e.stopPropagation();
+});`),
+Q("preventDefault() su form submit?",["Previene il submit del form","Invia il form normalmente","TypeError","Logga undefined"],0,"✓ preventDefault() previene l'invio del form al server. Il codice può gestirlo via JS.","code","medium",
+`form.addEventListener('submit', e => {
+  e.preventDefault();
+  console.log('handled');
+});`),
+Q("querySelector() senza match?",["null","undefined","HTMLElement","TypeError"],0,"✓ querySelector() ritorna null se nessun elemento corrisponde. Non lancia errore.","scenario","easy",null),
+Q("localStorage con JSON?",["'Alice'","null","undefined","TypeError"],0,"✓ localStorage memorizza solo stringhe. JSON.stringify converte, JSON.parse riconverte. user.name = 'Alice'.","code","medium",
+`localStorage.setItem('u', JSON.stringify({name:'Alice'}));
+const u = JSON.parse(localStorage.getItem('u'));
+console.log(u.name);`),
+Q("querySelectorAll + forEach?",["Tutti i <li> diventano rossi","Solo il primo <li>","TypeError","Nulla cambia"],0,"✓ querySelectorAll ritorna NodeList. forEach itera. Ogni elemento riceve style.color='red'.","code","easy",
+`document.querySelectorAll('li').forEach(li => {
+  li.style.color = 'red';
+});`),
+Q("DOMContentLoaded vs load?",["Sono sinonimi","DOMContentLoaded = DOM pronto; load = tutto caricato","load si attiva prima","Solo su HTTPS"],1,"✓ DOMContentLoaded: HTML parsato, DOM pronto (senza immagini/CSS). load: tutto caricato.","scenario","medium",null),
+Q("MutationObserver cosa fa?",["Logga ogni modifica al DOM osservato","Modifica il DOM automaticamente","TypeError","Non supportato"],0,"✓ MutationObserver osserva le modifiche al subtree. Il callback viene chiamato con array di MutationRecord.","code","hard",
+`const obs = new MutationObserver(mutations => {
+  mutations.forEach(m => console.log(m.type));
+});
+obs.observe(document.body, {childList:true, subtree:true});`),
+Q("'input' vs 'change' event?",["Sono sinonimi","input si attiva a ogni tasto; change al blur","change si attiva a ogni tasto","input è deprecato"],1,"✓ 'input' si attiva in tempo reale a ogni modifica. 'change' si attiva quando il valore cambia e il campo perde il focus.","scenario","medium",null),
+Q("getAttribute('cols') tipo ritornato?",["Il numero 20 (integer)","La stringa '20'","undefined","null"],1,"✓ getAttribute() ritorna SEMPRE una stringa, anche se l'attributo contiene un numero.","tricky","medium",
+`// <textarea cols="20"></textarea>
+const cols = textarea.getAttribute('cols'); // tipo?`),
+Q("fetch() con rete non disponibile?",["Ritorna null","Ritorna undefined","Promise rejected TypeError","HTTP 503"],2,"✓ Se la rete non è raggiungibile, fetch() ritorna Promise rejected con TypeError. Errori HTTP 4xx/5xx non causano rejection.","tricky","hard",null),
+Q("pushState() cosa fa?",["Ricarica la pagina con nuovo URL","Aggiunge entry alla cronologia senza reload","TypeError","Redirect immediato"],1,"✓ pushState(state, title, url) aggiunge un record alla cronologia senza ricaricare la pagina.","scenario","medium",null),
+Q("DevTools: pulsante {} in Sources?",["Salva e formatta il codice","Converte minificato in pretty-print","Esegue il codice","Aggiunge commenti"],1,"✓ Il pulsante {} nel Code Editor converte file JS minificati in formato leggibile. I breakpoint funzionano anche nella versione formattata.","scenario","easy",null),
+Q("appendChild() dove aggiunge?",["All'inizio della lista","Alla fine della lista","Prima del primo figlio","TypeError"],1,"✓ appendChild() aggiunge il nodo ALLA FINE dell'elenco dei figli dell'elemento padre.","code","easy",
+`const ul = document.querySelector('ul');
+const li = document.createElement('li');
+li.innerHTML = 'New item';
+ul.appendChild(li);`),
+Q("Scope pane vs Watch pane?",["Sono identici","Scope mostra tutte le variabili; Watch monitora espressioni specifiche","Watch mostra tutte; Scope monitora espressioni","Solo Scope disponibile"],1,"✓ Scope pane: tutte le variabili locali/globali/closure nel punto del breakpoint. Watch pane: espressioni specifiche aggiunte manualmente.","scenario","medium",null),
+Q("removeEventListener su funzione anonima?",["Rimuove tutti i listener dello stesso tipo","TypeError","Non ha effetto — listener rimane","Funziona correttamente"],2,"✓ removeEventListener() richiede un riferimento alla stessa funzione. Funzione anonima non ha riferimento → listener NON viene rimosso.","tricky","hard",
+`btn.addEventListener('click', function() {});
+btn.removeEventListener('click', function() {});`),
+Q("CustomEvent con detail?",["Logga 9 quando dispatched","TypeError","Non si esegue","undefined"],0,"✓ CustomEvent con detail:{score:9}. Il listener accede a e.detail.score = 9.","code","medium",
+`const ev = new CustomEvent('quiz', {detail:{score:9}, bubbles:true});
+window.addEventListener('quiz', e => console.log(e.detail.score));
+document.dispatchEvent(ev);`),
+Q("Selector CSS per input[type=email]?",["input.email","#email","input[type=email]","input:email"],2,"✓ input[type=email] è un attribute selector che seleziona elementi input con type='email'.","scenario","easy",null),
+Q("stopPropagation() + preventDefault()?",["Ferma bubbling E naviga comunque","Ferma bubbling E previene navigazione","Solo ferma bubbling","Solo previene navigazione"],1,"✓ Entrambi insieme: stopPropagation() ferma la propagazione, preventDefault() ferma l'azione di default.","code","medium",
+`link.addEventListener('click', e => {
+  e.stopPropagation();
+  e.preventDefault();
+});`),
+Q("Hard Reload vs Empty Cache + Hard Reload?",["Sono identici","Hard Reload scarica risorse pagina; Empty Cache svuota tutta la cache prima","Empty Cache è più veloce","Hard Reload cancella cronologia"],1,"✓ Hard Reload scarica le risorse della pagina corrente. Empty Cache + Hard Reload svuota tutta la cache del browser prima.","scenario","medium",null),
+Q("Capturing e bubbling sullo stesso elemento?",["'capture' poi 'bubble'","'bubble' poi 'capture'","Solo 'capture'","Solo 'bubble'"],0,"✓ Capturing (useCapture=true) avviene prima del bubbling sullo stesso elemento.","tricky","hard",
+`el.addEventListener('click', () => console.log('capture'), true);
+el.addEventListener('click', () => console.log('bubble'), false);`),
+Q("Geolocation API?",["window.location","navigator.geolocation","document.position","fetch('/location')"],1,"✓ navigator.geolocation.getCurrentPosition() è il metodo principale della Geolocation API.","scenario","easy",null),
+Q("Canvas API: disegna rettangolo?",["Disegna un rettangolo rosso","TypeError","Crea canvas vuoto","Logga dimensioni"],0,"✓ canvas.getContext('2d') → contesto 2D. fillStyle imposta colore, fillRect disegna il rettangolo.","code","medium",
+`const ctx = document.querySelector('canvas').getContext('2d');
+ctx.fillStyle = 'red';
+ctx.fillRect(10, 10, 100, 50);`),
+Q("getElementsByClassName() senza match?",["null","undefined","Collezione vuota","TypeError"],2,"✓ getElementsByClassName() ritorna sempre una HTMLCollection, anche vuota. Diversamente da querySelector() che ritorna null.","tricky","medium",null),
+Q("event.target vs event.currentTarget?",["Sono sempre identici","target = chi ha scatenato; currentTarget = dove è il listener","currentTarget = chi ha scatenato; target = dove è il listener","Solo target è disponibile"],1,"✓ target: elemento che ha generato l'evento (il <li> cliccato). currentTarget: elemento che ha il listener (es. <ul> padre in event delegation).","scenario","hard",null),
+Q("Evento 'input' cosa fa?",["Logga valore ad ogni tasto","Logga solo al blur","TypeError","Logga ogni secondo"],0,"✓ L'evento 'input' si attiva in tempo reale a ogni modifica del campo. e.target.value è il valore corrente.","code","easy",
+`input.addEventListener('input', e => {
+  console.log(e.target.value);
+});`),
+Q("fetch() restituisce?",["Null se offline","Una Promise","Il dato direttamente","TypeError"],1,"✓ fetch() restituisce sempre una Promise. Il dato viene ricevuto tramite .then() o await.","scenario","easy",null),
+Q("insertBefore(new, ref) dove inserisce?",["Dopo ref","Prima di ref","Alla fine del padre","TypeError"],1,"✓ insertBefore(newNode, referenceNode) inserisce newNode prima di referenceNode nel padre.","scenario","medium",null),
+Q("monitorEvents() in DevTools Console?",["Monitora eventi su un elemento loggandoli","Crea event listener permanenti","Logga tutti gli eventi DOM","TypeError"],0,"✓ monitorEvents(element, events) è una funzione della Console DevTools che logga gli eventi specificati sull'elemento.","scenario","hard",null)
+];
+
+// ──────────────────────────────────────────────────────────────
+const ALL=[D0,D1,D2];
+const DNAMES=["📦 Variables & Types","⚙️ Objects, Functions & Classes","🌐 Browser & Events"];
+const DPCTS=["23%","25%","17%"];
+let curD=0, mode='study', eTimer=null;
+let gT=0, gC=0;
+const ans={};
+const wrongs=[];
+
+function hl(code){
+  return code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\b(const|let|var|function|return|if|else|for|while|class|extends|new|this|import|export|default|async|await|try|catch|finally|throw|typeof|instanceof|of|in|null|undefined|true|false|super|static|get|set|yield|from)\b/g,'<span class="kw">$1</span>')
+    .replace(/(['"`])((?:\\.|(?!\1).)*)\1/g,'<span class="st">$1$2$1</span>')
+    .replace(/\b(\d+\.?\d*n?)\b/g,'<span class="nm">$1</span>')
+    .replace(/(\/\/[^\n]*)/g,'<span class="cm">$1</span>')
+    .replace(/\b([A-Z][a-zA-Z0-9]*)\b(?=\s*[({])/g,'<span class="ob">$1</span>')
+    .replace(/\b([a-z_$][a-zA-Z0-9_$]*)\s*(?=\()/g,'<span class="fn">$1</span>');
+}
+
+function showD(d){
+  curD=d;
+  document.querySelectorAll('.db').forEach((b,i)=>b.classList.toggle('active',i===d));
+  renderD();
+}
+
+function renderD(){
+  const d=curD,qs=ALL[d];
+  document.getElementById('dHeader').innerHTML=`<div class="dh"><div class="dh-tag">${String(d+1).padStart(2,'0')} · ${DPCTS[d]} dell'esame</div><div class="dh-title">${DNAMES[d]}</div><div class="dh-meta"><span>${qs.length} domande</span><span>🟢 facili · 🟡 medie · 🔴 difficili</span></div></div>`;
+  const answered=qs.filter((_,i)=>ans[`d${d}q${i}`]).length;
+  const correct=qs.filter((_,i)=>ans[`d${d}q${i}`]?.correct).length;
+  const pct=qs.length?Math.round(answered/qs.length*100):0;
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pTxt').textContent=`${answered}/${qs.length}`;
+  document.getElementById('pScore').textContent=answered?`${Math.round(correct/answered*100)}%`:'—';
+  updateDBar(d,answered,qs.length);
+  const sp=document.getElementById('scoreP');
+  if(answered===qs.length&&qs.length>0){
+    sp.classList.add('show');
+    document.getElementById('sBig').textContent=`${correct}/${qs.length}`;
+    const p2=Math.round(correct/qs.length*100);
+    const bars=document.getElementById('sBars');
+    bars.innerHTML='';
+    for(let i=0;i<10;i++){const s=document.createElement('div');s.className='sseg'+(i<Math.round(p2/10)?' lit':'');bars.appendChild(s);}
+    document.getElementById('sMsg').textContent=p2>=80?'🏆 Ottimo! Sopra la soglia (65%).':p2>=65?'✓ Sufficiente. Continua a studiare.':'⚡ Sotto la soglia. Rivedi la teoria.';
+  } else sp.classList.remove('show');
+  const list=document.getElementById('qList');
+  list.innerHTML='';
+  qs.forEach((q,i)=>list.appendChild(buildCard(q,i,`d${d}q${i}`,ans[`d${d}q${i}`])));
+}
+
+function updateDBar(d,answered,total){
+  const bar=document.getElementById(`dp${d}`);
+  if(!bar)return;
+  bar.innerHTML='';
+  const segs=Math.min(total,15);
+  for(let i=0;i<segs;i++){
+    const s=document.createElement('div');
+    s.className='dseg'+(i<Math.round(answered/total*segs)?' lit':'');
+    bar.appendChild(s);
+  }
+}
+
+function buildCard(q,i,key,state){
+  const card=document.createElement('div');
+  card.className='qcard'+(state?(state.correct?' c':' w'):'');
+  const diffEmoji={easy:'🟢',medium:'🟡',hard:'🔴'};
+  const tagClass={code:'code',tricky:'tricky',scenario:'scenario'};
+  const tagLabel={code:'⟨/⟩ codice',tricky:'⚠ tricky',scenario:'💼 scenario'};
+  card.innerHTML=`<div class="qhdr"><span class="qnum">Q${String(i+1).padStart(3,'0')}</span>${q.tag?`<span class="qtag ${tagClass[q.tag]}">${tagLabel[q.tag]}</span>`:''}<span class="qdiff">${diffEmoji[q.diff]||'🟡'}</span></div><div class="qbody"><div class="qtext">${q.q}</div>${q.code?`<div class="cblk"><pre>${hl(q.code)}</pre></div>`:''}<div class="opts" id="opts-${key}"></div><div class="fb" id="fb-${key}"></div></div>`;
+  const optsEl=card.querySelector(`#opts-${key}`);
+  const fbEl=card.querySelector(`#fb-${key}`);
+  q.o.forEach((opt,oi)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.textContent=`${String.fromCharCode(65+oi)}. ${opt}`;
+    if(state){
+      btn.disabled=true;
+      if(state.chosen===oi) btn.classList.add(state.correct?'c':'w');
+      else if(q.c.includes(oi)) btn.classList.add('rv');
+    } else {
+      btn.onclick=()=>doAnswer(key,q,i,oi,optsEl,fbEl,card);
+    }
+    optsEl.appendChild(btn);
+  });
+  if(state){
+    fbEl.className='fb show '+(state.correct?'ok':'ko');
+    fbEl.textContent=(state.correct?'✓ ':'✗ ')+q.fb;
+  }
+  return card;
+}
+
+function doAnswer(key,q,i,chosen,optsEl,fbEl,card){
+  const correct=q.c.includes(chosen);
+  ans[key]={correct,chosen};
+  if(correct) gC++; else wrongs.push({d:curD,i,q});
+  gT++;
+  optsEl.querySelectorAll('.opt').forEach((b,oi)=>{
+    b.disabled=true;
+    if(oi===chosen) b.classList.add(correct?'c':'w');
+    else if(q.c.includes(oi)) b.classList.add('rv');
+  });
+  fbEl.className='fb show '+(correct?'ok':'ko');
+  fbEl.textContent=(correct?'✓ ':'✗ ')+q.fb;
+  card.className='qcard '+(correct?'c':'w');
+  updateGlobal();
+  const d=curD,qs=ALL[d];
+  const answered=qs.filter((_,j)=>ans[`d${d}q${j}`]).length;
+  const cr=qs.filter((_,j)=>ans[`d${d}q${j}`]?.correct).length;
+  const pct=Math.round(answered/qs.length*100);
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pTxt').textContent=`${answered}/${qs.length}`;
+  document.getElementById('pScore').textContent=`${Math.round(cr/answered*100)}%`;
+  updateDBar(d,answered,qs.length);
+  if(answered===qs.length){
+    const sp=document.getElementById('scoreP');
+    sp.classList.add('show');
+    document.getElementById('sBig').textContent=`${cr}/${qs.length}`;
+    const p2=Math.round(cr/qs.length*100);
+    const bars=document.getElementById('sBars');
+    bars.innerHTML='';
+    for(let j=0;j<10;j++){const s=document.createElement('div');s.className='sseg'+(j<Math.round(p2/10)?' lit':'');bars.appendChild(s);}
+    document.getElementById('sMsg').textContent=p2>=80?'🏆 Ottimo!':p2>=65?'✓ Sufficiente.':'⚡ Rivedi la teoria.';
+    sp.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+function updateGlobal(){
+  document.getElementById('gT').textContent=gT;
+  document.getElementById('gC').textContent=gC;
+  const p=gT?Math.round(gC/gT*100):0;
+  document.getElementById('gP').textContent=gT?(p+'%'):'—';
+  document.getElementById('gP').style.color=p>=65?'var(--green)':'var(--red)';
+}
+
+function setMode(m){
+  mode=m;
+  document.getElementById('mS').classList.toggle('active',m==='study');
+  document.getElementById('mE').classList.toggle('active',m==='exam');
+  if(m==='exam'&&!eTimer){
+    document.getElementById('eBanner').classList.add('show');
+    let secs=105*60;
+    eTimer=setInterval(()=>{
+      secs--;
+      const min=Math.floor(secs/60),sec=secs%60;
+      document.getElementById('eTimer').textContent=`${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+      if(secs<=0){clearInterval(eTimer);eTimer=null;alert('Tempo scaduto!');}
+    },1000);
+  } else if(m!=='exam'){
+    clearInterval(eTimer);eTimer=null;
+    document.getElementById('eBanner').classList.remove('show');
+  }
+}
+
+function showWrong(){
+  const list=document.getElementById('qList');
+  document.getElementById('dHeader').innerHTML=`<div class="dh"><div class="dh-tag">🔁 RIPASSO</div><div class="dh-title">Domande Sbagliate</div><div class="dh-meta"><span>${wrongs.length} da ripassare</span></div></div>`;
+  document.getElementById('scoreP').classList.remove('show');
+  list.innerHTML='';
+  if(!wrongs.length){list.innerHTML='<div style="padding:3rem;text-align:center;color:var(--muted);font-size:.85rem">Nessuna domanda sbagliata! 🎉</div>';return;}
+  wrongs.forEach(({d,i,q},j)=>list.appendChild(buildCard(q,j,`wrong${j}`,null)));
+}
+
+function resetD(){
+  const d=curD,qs=ALL[d];
+  qs.forEach((_,i)=>delete ans[`d${d}q${i}`]);
+  renderD();
+}
+
+showD(0);
+</script>
+</body>
+</html>

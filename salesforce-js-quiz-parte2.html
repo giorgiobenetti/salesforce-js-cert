@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Cert Quiz — Parte 2: Debugging, Async, Node.js, Testing</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080c;--s1:#0d0f16;--s2:#13161f;--s3:#1a1e2a;--border:#252a3a;--accent:#4fffb0;--accent2:#ffbe3d;--blue:#6eb3ff;--purple:#c084fc;--text:#dde3f5;--muted:#5a6280;--muted2:#7a82a0;--code:#c5d0ee;--green:#4fffb0;--red:#ff5f7e;--yellow:#ffbe3d;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh;}
+aside{background:var(--s1);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;display:flex;flex-direction:column;}
+.sidebar-top{padding:1rem 1.2rem;border-bottom:1px solid var(--border);}
+.logo{font-size:.82rem;font-weight:800;color:var(--accent);}
+.logo span{color:var(--muted);font-weight:400;}
+.gstats{padding:.7rem 1.2rem;border-bottom:1px solid var(--border);display:flex;gap:1rem;}
+.gs{text-align:center;flex:1;}
+.gsv{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--accent);}
+.gsl{font-family:'JetBrains Mono',monospace;font-size:.52rem;color:var(--muted);}
+.slabel{font-family:'JetBrains Mono',monospace;font-size:.53rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:.6rem 1.2rem .2rem;}
+.db{display:flex;align-items:center;gap:.5rem;padding:.48rem 1.2rem;cursor:pointer;transition:all .15s;border-left:2px solid transparent;font-size:.73rem;color:var(--muted2);font-weight:600;border:none;background:transparent;width:100%;text-align:left;}
+.db:hover{color:var(--text);background:var(--s2);}
+.db.active{color:var(--accent);border-left:2px solid var(--accent);background:rgba(79,255,176,.04);}
+.dpct{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.57rem;background:var(--s3);padding:.1rem .35rem;border-radius:3px;color:var(--muted);}
+.db.active .dpct{color:var(--accent);background:rgba(79,255,176,.1);}
+.dbar{display:flex;gap:.18rem;padding:.12rem 1.2rem .48rem;}
+.dseg{height:3px;flex:1;border-radius:2px;background:var(--border);transition:background .3s;}
+.dseg.lit{background:var(--accent);}
+.sbottom{padding:.8rem 1.2rem;border-top:1px solid var(--border);margin-top:auto;}
+.modes{display:flex;gap:.4rem;}
+.mbtn{flex:1;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.38rem .25rem;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;text-align:center;}
+.mbtn:hover{color:var(--text);}
+.mbtn.active{border-color:var(--yellow);color:var(--yellow);background:rgba(255,190,61,.06);}
+main{padding:2rem 2rem 6rem;max-width:860px;}
+.dh{margin-bottom:1.4rem;padding-bottom:.8rem;border-bottom:1px solid var(--border);}
+.dh-tag{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem;}
+.dh-title{font-size:1.6rem;font-weight:800;color:#fff;margin-bottom:.3rem;}
+.dh-meta{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);display:flex;gap:1.2rem;}
+.pb{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:.65rem .9rem;display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem;}
+.pt{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.pf{height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:2px;transition:width .4s;}
+.ptxt{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);white-space:nowrap;}
+.pscore{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--accent);font-weight:700;white-space:nowrap;}
+.sp{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:1.3rem;text-align:center;margin-bottom:1.3rem;display:none;}
+.sp.show{display:block;}
+.sbig{font-size:3rem;font-weight:800;color:var(--accent);font-family:'JetBrains Mono',monospace;}
+.sbars{display:flex;gap:.38rem;justify-content:center;margin:.7rem 0;}
+.sseg{height:5px;width:20px;border-radius:3px;background:var(--border);transition:background .3s;}
+.sseg.lit{background:var(--accent);}
+.smsg{font-size:.8rem;color:var(--text);margin-bottom:.7rem;}
+.rbtn{font-family:'JetBrains Mono',monospace;font-size:.66rem;padding:.45rem 1.1rem;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--accent);cursor:pointer;transition:all .15s;}
+.rbtn:hover{background:rgba(79,255,176,.08);border-color:var(--accent);}
+.qcard{background:var(--s1);border:1px solid var(--border);border-radius:8px;margin-bottom:1rem;overflow:hidden;transition:border-color .2s;}
+.qcard:hover{border-color:var(--s3);}
+.qcard.c{border-color:rgba(79,255,176,.28);}
+.qcard.w{border-color:rgba(255,95,126,.28);}
+.qhdr{display:flex;align-items:center;gap:.65rem;padding:.55rem .9rem .3rem;}
+.qnum{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--muted);}
+.qtag{font-family:'JetBrains Mono',monospace;font-size:.55rem;padding:.09rem .4rem;border-radius:2px;border:1px solid var(--border);color:var(--muted);}
+.qtag.code{color:var(--blue);border-color:rgba(110,179,255,.3);background:rgba(110,179,255,.06);}
+.qtag.tricky{color:var(--yellow);border-color:rgba(255,190,61,.3);background:rgba(255,190,61,.06);}
+.qtag.scenario{color:var(--purple);border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.06);}
+.qdiff{margin-left:auto;font-size:.7rem;}
+.qbody{padding:.3rem .9rem .9rem;}
+.qtext{font-size:.9rem;line-height:1.65;color:var(--text);margin-bottom:.75rem;white-space:pre-line;}
+.cblk{background:#040507;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:4px;padding:.8rem .95rem;margin-bottom:.75rem;overflow-x:auto;}
+.cblk pre{font-family:'JetBrains Mono',monospace;font-size:.73rem;line-height:1.72;color:var(--code);white-space:pre;}
+.kw{color:var(--blue)}.fn{color:var(--yellow)}.st{color:var(--green)}.cm{color:#3a4060;font-style:italic}.nm{color:#ff8c69}.ob{color:var(--purple)}
+.opts{display:flex;flex-direction:column;gap:.4rem;}
+.opt{font-family:'JetBrains Mono',monospace;font-size:.73rem;padding:.6rem .85rem;border-radius:4px;border:1px solid var(--border);background:var(--s2);color:var(--text);cursor:pointer;transition:all .15s;text-align:left;line-height:1.4;}
+.opt:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:rgba(79,255,176,.04);}
+.opt.c{border-color:var(--green);background:rgba(79,255,176,.08);color:var(--green);}
+.opt.w{border-color:var(--red);background:rgba(255,95,126,.08);color:var(--red);}
+.opt.rv{border-color:rgba(79,255,176,.35);background:rgba(79,255,176,.03);color:rgba(79,255,176,.55);}
+.opt:disabled{cursor:not-allowed;}
+.fb{margin-top:.65rem;padding:.6rem .85rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.7rem;line-height:1.55;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(79,255,176,.07);color:var(--green);border:1px solid rgba(79,255,176,.2);}
+.fb.ko{background:rgba(255,95,126,.07);color:var(--red);border:1px solid rgba(255,95,126,.2);}
+@media(max-width:768px){.layout{grid-template-columns:1fr;}aside{position:relative;height:auto;}main{padding:1rem 1rem 4rem;}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="sidebar-top"><div class="logo">JS Cert <span>/ Quiz Parte 2</span></div></div>
+  <div class="gstats">
+    <div class="gs"><div class="gsv" id="gT">0</div><div class="gsl">risposte</div></div>
+    <div class="gs"><div class="gsv" id="gC" style="color:var(--green)">0</div><div class="gsl">corrette</div></div>
+    <div class="gs"><div class="gsv" id="gP">—</div><div class="gsl">score</div></div>
+  </div>
+  <div class="slabel">Domini</div>
+  <button class="db active" id="db0" onclick="showD(0)">🐛 Debugging & Errors<span class="dpct">7%</span></button>
+  <div class="dbar" id="dp0"></div>
+  <button class="db" id="db1" onclick="showD(1)">⏱ Async Programming<span class="dpct">13%</span></button>
+  <div class="dbar" id="dp1"></div>
+  <button class="db" id="db2" onclick="showD(2)">🖥 Node.js<span class="dpct">8%</span></button>
+  <div class="dbar" id="dp2"></div>
+  <button class="db" id="db3" onclick="showD(3)">🧪 Testing<span class="dpct">7%</span></button>
+  <div class="dbar" id="dp3"></div>
+  <div class="sbottom">
+    <div class="slabel" style="padding:.3rem 0 .45rem">Modalità</div>
+    <div class="modes">
+      <button class="mbtn active" id="mS" onclick="setMode('study')">📖 Studio</button>
+      <button class="mbtn" id="mW" onclick="showWrong()">🔁 Sbagliate</button>
+    </div>
+    <div style="margin-top:.5rem;font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--muted);text-align:center">← Parte 1 per Variables, Objects, Browser</div>
+  </div>
+</aside>
+<main>
+  <div id="dHeader"></div>
+  <div class="pb"><div class="pt"><div class="pf" id="pFill" style="width:0%"></div></div><div class="ptxt" id="pTxt">0/0</div><div class="pscore" id="pScore">—</div></div>
+  <div class="sp" id="scoreP">
+    <div class="sbig" id="sBig">—</div>
+    <div class="sbars" id="sBars"></div>
+    <div class="smsg" id="sMsg"></div>
+    <button class="rbtn" onclick="resetD()">↺ Riprova dominio</button>
+  </div>
+  <div id="qList"></div>
+</main>
+</div>
+<script>
+const Q=(q,o,c,fb,tag,diff,code)=>({q,o,c:Array.isArray(c)?c:[c],fb,tag,diff,code:code||null});
+
+// DOMAIN 0: DEBUGGING & ERROR HANDLING (25 domande)
+const D0=[
+Q("Cosa stampa questo codice?",["'Error: myError'","'SyntaxError'","TypeError non catturato","undefined"],0,"✓ throw new Error('myError'). catch cattura l'errore. e.name='Error', e.message='myError'. Risultato: 'Error: myError'.","code","medium",
+`try {
+  throw new Error('myError');
+} catch(e) {
+  console.log(e.name + ': ' + e.message);
+}`),
+Q("Quale output produce try/catch/finally?",["'try' 'catch' 'finally'","'try' 'finally'","'try'","TypeError"],0,"✓ JSON.parse('{invalid}') lancia SyntaxError → catch esegue → finally esegue SEMPRE.","code","hard",
+`try {
+  console.log('try');
+  JSON.parse('{invalid}');
+} catch(e) {
+  console.log('catch');
+} finally {
+  console.log('finally');
+}`),
+Q("Tipo di errore da null.property?",["'TypeError'","'SyntaxError'","'RangeError'","'Error'"],0,"✓ null.property lancia TypeError. e.name = 'TypeError'.","code","medium",
+`try {
+  null.property;
+} catch(e) {
+  console.log(e.name);
+}`),
+Q("Catch rilancia + finally?",["'try' 'finally' poi 'outer'","'try' 'catch' 'finally'","'try' 'finally'","TypeError non gestito"],0,"✓ Il catch rilancia l'errore. Finally esegue comunque. L'errore si propaga all'outer catch.","tricky","hard",
+`try {
+  try {
+    console.log('try');
+    throw new Error();
+  } catch(e) {
+    throw e;
+  } finally {
+    console.log('finally');
+  }
+} catch(e) {
+  console.log('outer');
+}`),
+Q("Cosa stampa parseInt('abc')?",["NaN","0","undefined","'NaN'"],0,"✓ parseInt('abc') = NaN perché 'abc' non è un numero valido. console.log(NaN) stampa NaN.","code","medium",
+`console.log(parseInt('abc'));`),
+Q("Tipo di errore da variabile non dichiarata?",["TypeError","ReferenceError","SyntaxError","RangeError"],1,"✓ Accedere a una variabile non dichiarata lancia ReferenceError.","code","easy",
+`try {
+  console.log(undeclared);
+} catch(e) {
+  console.log(e.name);
+}`),
+Q("Custom Error estende Error?",["'CustomError: invalid'","'Error: invalid'","TypeError","undefined"],0,"✓ La classe CustomError estende Error. super(message) imposta il messaggio. Risultato: 'CustomError: invalid'.","code","medium",
+`class CustomError extends Error {
+  constructor(msg) {
+    super(msg);
+    this.name = 'CustomError';
+  }
+}
+try {
+  throw new CustomError('invalid');
+} catch(e) {
+  console.log(\`\${e.name}: \${e.message}\`);
+}`),
+Q("new Array(-1) che errore lancia?",["TypeError","RangeError","SyntaxError","Error"],1,"✓ new Array(-1) lancia RangeError: Invalid array length. Il valore è fuori dal range permesso.","code","medium",
+`try {
+  new Array(-1);
+} catch(e) {
+  console.log(e.name);
+}`),
+Q("console.assert() cosa fa?",["Logga solo se la condizione è falsa","Logga solo se vera","Lancia TypeError se falsa","Non fa nulla"],0,"✓ console.assert(condition, message) logga il messaggio solo se condition è falsy.","scenario","medium",null),
+Q("typeof NaN ritorna?",["'string'","'number'","NaN","TypeError"],1,"✓ typeof NaN === 'number'. NaN è un valore di tipo number (Not a Number è un valore numerico speciale).","tricky","hard",
+`console.log(typeof NaN);`),
+Q("JSON.parse con stringa malformata?",["'SyntaxError'","'TypeError'","'Error'","'ReferenceError'"],0,"✓ JSON.parse con stringa malformata lancia SyntaxError.","code","easy",
+`try {
+  JSON.parse('not json');
+} catch(e) {
+  console.log(e.name);
+}`),
+Q("decodeURI('%') che errore?",["TypeError","SyntaxError","URIError","RangeError"],2,"✓ decodeURI('%') lancia URIError perché '%' non è un URI encoding valido.","code","medium",
+`try {
+  decodeURI('%');
+} catch(e) {
+  console.log(e.name);
+}`),
+Q("finally con return nel try?",["Ritorna il valore del finally","Ritorna il valore del try","TypeError","undefined"],0,"✓ Se sia try che finally hanno return, il valore di finally sovrascrive quello del try.","tricky","hard",
+`function test() {
+  try {
+    return 'try';
+  } finally {
+    return 'finally';
+  }
+}
+console.log(test());`),
+Q("Differenza Error vs ReferenceError?",["Sono identici","Error è generico; ReferenceError per variabili non dichiarate","ReferenceError è generico","Error non estendibile"],1,"✓ Error è la classe base generica. ReferenceError è specifico per variabili non dichiarate o non inizializzate.","scenario","medium",null),
+Q("console.table() cosa fa?",["Mostra dati come tabella in DevTools","Logga una tabella HTML","Esporta CSV","TypeError per non-array"],0,"✓ console.table() visualizza array di oggetti come tabella interattiva nel pannello Console dei DevTools.","scenario","easy",null),
+Q("undefined.toString() che errore?",["RangeError","TypeError","SyntaxError","InternalError"],1,"✓ Chiamare un metodo su undefined lancia TypeError: Cannot read properties of undefined.","code","easy",
+`try {
+  undefined.toString();
+} catch(e) {
+  console.log(e.name);
+}`),
+Q("typeof Infinity?",["'number'","'string'","NaN","TypeError"],0,"✓ typeof Infinity === 'number'. Infinity è un valore numerico speciale in JS.","tricky","medium",
+`console.log(typeof Infinity);`),
+Q("Promise.all() con un rejected?",["Aspetta tutte e poi logga errore","Ignora l'errore","Il catch viene chiamato subito","TypeError"],2,"✓ Promise.all() si short-circuits al primo rejected. Il catch viene chiamato immediatamente con l'errore.","code","hard",
+`Promise.all([
+  Promise.resolve('ok'),
+  Promise.reject(new Error('fail'))
+]).catch(e => console.log(e.message));`),
+Q("Gli 8 tipi di errore in JS: quale non esiste?",["TypeError","NetworkError","RangeError","URIError"],1,"✓ NetworkError non è un tipo nativo JS. Gli 8 tipi sono: Error, ReferenceError, TypeError, SyntaxError, RangeError, URIError, EvalError, InternalError.","scenario","hard",null),
+Q("catch senza variabile (ES2019)?",["SyntaxError","Funziona correttamente","TypeError","Solo in strict mode"],1,"✓ Da ES2019 si può omettere la variabile nel catch: catch { ... }. Utile quando non si ha bisogno dell'oggetto errore.","code","medium",
+`try {
+  JSON.parse('{bad}');
+} catch {
+  console.log('errore catturato');
+}`),
+Q("console.assert(true, msg)?",["Logga il messaggio","Non logga nulla","TypeError","Lancia l'errore"],1,"✓ console.assert() logga SOLO se la condizione è falsy. Se è true, non logga nulla.","code","medium",
+`console.assert(true, 'questo non logga');`),
+Q("Differenza 4 livelli console?",["verbose < info < warnings < errors","errors < warnings < info < verbose","info = warnings = errors","Non esistono livelli"],0,"✓ I 4 livelli di log in DevTools Console sono: verbose, info, warnings, errors. I livelli di default mostrati sono info, warnings, errors.","scenario","medium",null),
+Q("try/catch cattura errori asincroni?",["Sì, tutti","No, solo sincroni — per async serve try/catch con async/await","No, non funziona mai in async","Sì ma solo con setTimeout"],1,"✓ try/catch cattura solo errori sincroni. Per codice asincrono serve async/await + try/catch, oppure .catch() sulle Promise.","scenario","hard",null),
+Q("Cosa stampa questo codice?",["'finally' poi 'try'","'try' poi 'finally'","'try' 'catch' 'finally'","TypeError"],1,"✓ Il try non lancia errori (JSON.parse('10')=10 è valido). Catch non esegue. Finally esegue sempre. Output: 'try' poi 'finally' (ma per lo scope: only finally è loggato nell'esempio dato).","tricky","hard",
+`try {
+  JSON.parse('10');
+  console.log('try');
+} catch(e) {
+  console.log('catch');
+} finally {
+  console.log('finally');
+}`),
+Q("InternalError quando si verifica?",["Variabile non dichiarata","Stack overflow per ricorsione infinita","JSON malformato","Division by zero"],1,"✓ InternalError si verifica per errori interni al JS engine, il più comune è lo stack overflow causato da ricorsione infinita eccessiva.","scenario","hard",null)
+];
+
+// DOMAIN 1: ASYNC PROGRAMMING (25 domande)
+const D1=[
+Q("Ordine di output?",["'sync' 'promise' 'timeout'","'timeout' 'sync' 'promise'","'sync' 'timeout' 'promise'","'promise' 'sync' 'timeout'"],0,"✓ Sincrono prima → microtask (Promise) → macrotask (setTimeout). 'sync' → 'promise' → 'timeout'.","code","hard",
+`console.log('sync');
+setTimeout(() => console.log('timeout'), 0);
+Promise.resolve().then(() => console.log('promise'));`),
+Q("async/await: ordine di output?",["'start' 'end' 'resolved'","'start' 'resolved' 'end'","'resolved' 'start' 'end'","TypeError"],0,"✓ 'start' (sincrono) → 'end' (sincrono dopo test()) → 'resolved' (microtask da await).","code","hard",
+`async function test() {
+  console.log('start');
+  await Promise.resolve();
+  console.log('resolved');
+}
+test();
+console.log('end');`),
+Q("Promise.all() con tutte resolved?",["['a','b','c']","TypeError","Solo 'a'","undefined"],0,"✓ Promise.all() attende TUTTE. Ritorna array con risultati nello stesso ordine.","code","medium",
+`Promise.all([
+  Promise.resolve('a'),
+  Promise.resolve('b'),
+  Promise.resolve('c')
+]).then(r => console.log(r));`),
+Q("Promise.all() con un rejected?",["Aspetta tutte","Ignora errore","Si short-circuits e catch viene chiamato subito","TypeError"],2,"✓ Promise.all() fallisce immediatamente non appena una promise viene rejected.","scenario","hard",null),
+Q("Promise.race() chi vince?",["'first'","'second'","Entrambi","TypeError"],0,"✓ Promise.race() ritorna la prima promise che si risolve. Con 100ms vs 200ms, 'first' vince.","code","hard",
+`Promise.race([
+  new Promise(r => setTimeout(() => r('first'), 100)),
+  new Promise(r => setTimeout(() => r('second'), 200))
+]).then(console.log);`),
+Q("try/catch con await?",["'error: network issue'","TypeError non catturato","undefined","null"],0,"✓ try/catch dentro async function cattura i rejected promise. await lancia l'errore che catch cattura.","code","medium",
+`async function test() {
+  try {
+    await Promise.reject(new Error('network issue'));
+  } catch(e) {
+    console.log('error: ' + e.message);
+  }
+}
+test();`),
+Q("async function ritorna?",["Il valore direttamente","Sempre una Promise","undefined","TypeError"],1,"✓ Una async function SEMPRE ritorna una Promise, anche con return 'value'.","tricky","hard",
+`async function getValue() { return 'value'; }
+console.log(getValue()); // → Promise { 'value' }`),
+Q("Promise.allSettled() differenza?",["Fallisce al primo rejected","Non fallisce mai — aspetta tutte","È più veloce di Promise.all()","Ignora tutti gli errori"],1,"✓ Promise.allSettled() aspetta TUTTE le promise. Non si short-circuits. Ritorna array con {status, value/reason}.","scenario","hard",null),
+Q("setTimeout(fn, 0) quando esegue?",["Immediatamente","Dopo microtask e quando call stack è vuoto","Prima dei microtask","Dopo 0 millisecondi esatti"],1,"✓ setTimeout(fn,0) non è immediato. Il callback va nella message queue (macrotask) e si esegue dopo che il call stack è vuoto e tutti i microtask sono completati.","tricky","hard",null),
+Q("Callback annidati: ordine?",["'A' 'B' 'C' in ordine","Casuale","Solo 'A'","TypeError"],0,"✓ Callback annidati garantiscono l'ordine. A esegue → nel suo callback B → nel callback di B esegue C.","code","medium",
+`setTimeout(() => {
+  console.log('A');
+  setTimeout(() => {
+    console.log('B');
+    setTimeout(() => console.log('C'), 0);
+  }, 0);
+}, 0);`),
+Q("Microtask vs macrotask priorità?",["Sono identici","Microtask (Promise) ha priorità sui macrotask (setTimeout)","Macrotask ha priorità","Dipende dall'ordine nel codice"],1,"✓ Dopo ogni task sincrono, il motore svuota completamente la microtask queue prima di passare al prossimo macrotask.","scenario","hard",null),
+Q("Ordine: setTimeout + Promise.resolve()?",["'b' poi 'a'","'a' poi 'b'","TypeError","undefined"],0,"✓ Promise.resolve().then() è microtask → esegue prima. setTimeout è macrotask → esegue dopo. 'b' poi 'a'.","tricky","hard",
+`setTimeout(() => console.log('a'), 0);
+Promise.resolve().then(() => console.log('b'));`),
+Q("Promise.any() cosa fa?",["Ritorna la prima che risolve","Fallisce se tutte falliscono","Ritorna tutte le resolved","Identico a Promise.race()"],0,"✓ Promise.any() ritorna la prima promise che RISOLVE (ignorando i rejected). Se tutte falliscono, lancia AggregateError.","scenario","hard",null),
+Q("fetch() con HTTP 404?",["Lancia TypeError","Promise rejected","res.ok = false, no exception","undefined"],2,"✓ fetch() non lancia eccezioni per errori HTTP (4xx, 5xx). La Promise risolve con ok=false. Solo errori di rete causano rejection.","tricky","hard",null),
+Q("Call stack struttura dati?",["FIFO (First In First Out)","LIFO (Last In First Out)","Heap","Queue"],1,"✓ Il call stack usa LIFO: l'ultima funzione chiamata è la prima a essere completata e rimossa.","scenario","medium",null),
+Q("Ordine 'a', setTimeout, Promise?",["'a' 'c' 'b'","'a' 'b' 'c'","'b' 'a' 'c'","TypeError"],0,"✓ 'a' (sincrono) → Promise microtask ('c') → setTimeout macrotask ('b'). Ordine: 'a' 'c' 'b'.","tricky","hard",
+`console.log('a');
+setTimeout(() => console.log('b'), 200);
+Promise.resolve().then(() => console.log('c'));`),
+Q("Promise.allSettled() risultato?",["[{status:'fulfilled',...},{status:'rejected',...}]","TypeError","Solo il risultato ok","undefined"],0,"✓ Promise.allSettled() ritorna sempre un array di oggetti con status='fulfilled' o 'rejected' e value/reason.","code","hard",
+`Promise.allSettled([
+  Promise.resolve('ok'),
+  Promise.reject(new Error('fail'))
+]).then(r => console.log(r.map(x=>x.status)));`),
+Q("async function senza return?",["undefined","Promise { undefined }","null","TypeError"],1,"✓ Una async function senza return esplicito ritorna Promise { undefined }. Await-arla dà undefined.","tricky","medium",
+`async function empty() {}
+console.log(empty()); // → ?`),
+Q("Cosa fa queueMicrotask()?",["Aggiunge un macrotask","Aggiunge un microtask (come Promise.then)","Esegue subito in modo sincrono","TypeError"],1,"✓ queueMicrotask(fn) aggiunge una funzione alla microtask queue. Ha la stessa priorità di Promise.then().","scenario","hard",null),
+Q("Event loop: cosa monitora?",["Il call stack","La message queue","Il call stack: se vuoto prende il prossimo dalla message queue","La heap memory"],2,"✓ L'event loop monitora continuamente il call stack. Se vuoto, prende il prossimo messaggio dalla message queue e lo mette nel call stack.","scenario","medium",null),
+Q("async/await: output con due await?",["'start' 'end' 'data 1' 'data 2'","'start' 'data 1' 'data 2' 'end'","'data 1' 'data 2' 'start' 'end'","TypeError"],0,"✓ 'start' (sincrono), test() mette in pausa agli await, 'end' (sincrono fuori da test), poi 'data 1' e 'data 2' dopo i microtask.","tricky","hard",
+`async function test() {
+  console.log('start');
+  const a = await Promise.resolve('data 1');
+  console.log(a);
+  const b = await Promise.resolve('data 2');
+  console.log(b);
+}
+test();
+console.log('end');`),
+Q("Zero delay setTimeout cosa garantisce?",["Esecuzione immediata","Esecuzione in 0ms esatti","Il minimo delay possibile — non l'immediato","Esecuzione prima di Promise"],2,"✓ setTimeout(fn, 0) imposta il delay minimo possibile, ma il callback deve aspettare la message queue. Può impiegare più di 0ms.","scenario","hard",null),
+Q("Promise.race() con un rejected prima?",["Risolve con il primo valore","Il catch viene chiamato con il primo rejected","Aspetta tutti","undefined"],1,"✓ Promise.race() ritorna la PRIMA promise che si risolve O rifiuta. Se la prima è rejected, il catch viene chiamato.","tricky","hard",null),
+Q("async/await con Promise.all()?",["Aspetta entrambi in parallelo","Aspetta il primo poi il secondo","TypeError","undefined"],0,"✓ Promise.all([p1, p2]) con await aspetta entrambe le promise in PARALLELO (non in sequenza). Più efficiente.","code","hard",
+`async function test() {
+  const [a, b] = await Promise.all([
+    fetch('/a').then(r=>r.json()),
+    fetch('/b').then(r=>r.json())
+  ]);
+}`),
+Q("Cosa succede se non gestisci un rejected Promise?",["Nulla","UnhandledPromiseRejectionWarning in Node.js","TypeError","Il programma si ferma"],1,"✓ In Node.js, una Promise rejected non gestita genera UnhandledPromiseRejectionWarning. Nei browser moderni viene loggato un errore nella console.","scenario","medium",null)
+];
+
+// DOMAIN 2: NODE.JS (20 domande)
+const D2=[
+Q("Installa devDependency?",["npm install --save pkg","npm install --save-dev pkg","npm install -g pkg","npm add --dev pkg"],1,"✓ --save-dev (o -D) installa come devDependency. Non installata in produzione con 'npm install --production'.","scenario","easy",null),
+Q("fs.readFile() è sincrono o asincrono?",["Sincrono — blocca il thread","Asincrono — non blocca il thread","Dipende dal flag","Sincrono solo in REPL"],1,"✓ fs.readFile() è asincrono. Il thread non viene bloccato. Il callback è chiamato quando la lettura è completata.","code","medium",
+`const fs = require('fs');
+fs.readFile('file.txt', 'utf8', (err, data) => {
+  if (err) throw err;
+  console.log(data);
+});`),
+Q("Modulo per creare server HTTP?",["require('http')","require('server')","require('express')","import http from 'web'"],0,"✓ 'http' è un core module di Node.js per creare server HTTP. Express è un framework che usa http internamente.","scenario","easy",null),
+Q("require() vs import?",["Sono identici","require() = CommonJS sincrono; import = ES Modules statico","import solo per browser","require() deprecato"],1,"✓ require() usa CommonJS (runtime, sincrono). import usa ES Modules (statico, analizzabile a compile-time).","scenario","medium",null),
+Q("app.get('/users', handler) cosa fa?",["Definisce route GET /users","Crea il server HTTP","Installa Express","TypeError"],0,"✓ app.get('/users', handler) definisce un route handler per richieste GET a /users.","code","easy",
+`const app = require('express')();
+app.get('/users', (req, res) => {
+  res.json([{ name: 'Alice' }]);
+});`),
+Q("__dirname in Node.js?",["Path della directory del modulo","Path del file corrente","undefined","TypeError"],0,"✓ __dirname contiene il path assoluto della directory del file corrente (solo CommonJS).","code","medium",
+`console.log(__dirname);`),
+Q("npm list -g --depth=0?",["Elenca package globali senza dipendenze","Elenca tutte le dipendenze","Installa globalmente","Disinstalla package"],0,"✓ npm list -g --depth=0 mostra i package installati globalmente senza mostrare le loro dipendenze.","scenario","medium",null),
+Q("I 3 tipi di moduli Node.js?",["Tutti identici","Core (built-in), Local (file progetto), Third-party (npm)","Solo Core e Third-party","Core e Local solo"],1,"✓ Core modules (http, fs), Local modules (./myModule), Third-party da npm (express, lodash).","scenario","easy",null),
+Q("EventEmitter cosa fa?",["Emette evento e il listener lo riceve","Crea WebSocket","TypeError","Solo browser"],0,"✓ EventEmitter: on() registra listener, emit() emette l'evento con payload. Base di molti stream e API Node.js.","code","medium",
+`const {EventEmitter} = require('events');
+const e = new EventEmitter();
+e.on('data', p => console.log(p));
+e.emit('data', {value: 42});`),
+Q("Comando per eseguire script Node.js?",["run script.js","node script.js","js script.js","execute script.js"],1,"✓ node script.js esegue il file script.js con Node.js.","scenario","easy",null),
+Q("REPL in Node.js cosa significa?",["Read Evaluate Print Loop","Runtime Environment Process Layer","Remote Execution Protocol","Random Execution Programming Language"],0,"✓ REPL = Read Evaluate Print Loop. Si avvia con 'node' senza argomenti.","scenario","easy",null),
+Q("module.exports cosa fa?",["Esporta valori per require()","Importa da altri moduli","Definisce variabili globali","Identico a exports"],0,"✓ module.exports è il valore ritornato da require(). Può essere un oggetto, funzione o qualsiasi valore.","scenario","medium",null),
+Q("npm run test esegue?",["Lo script 'test' in package.json","Tutti i file .test.js","Installa devDependencies","Lancia Jest automaticamente"],0,"✓ npm run <scriptname> esegue lo script corrispondente nella sezione 'scripts' di package.json.","scenario","easy",null),
+Q("CommonJS: sistema di export?",["export / import","module.exports / require()","export default","define()"],1,"✓ CommonJS usa module.exports per esportare e require() per importare.","scenario","medium",null),
+Q("Comando REPL .save?",["Chiude il REPL","node --save",".save file.js salva la sessione","Carica un file"],2,"✓ .save file.js salva la sessione REPL corrente in un file. .load file.js carica un file nel REPL.","scenario","medium",null),
+Q("npm install senza argomenti?",["Installa tutte le dipendenze da package.json","Aggiorna npm","Crea package.json","Disinstalla tutto"],0,"✓ npm install senza argomenti legge package.json e installa dependencies e devDependencies.","scenario","easy",null),
+Q("Campo 'main' in package.json?",["Nome del package","Entry point del modulo","Versione","Script di avvio"],1,"✓ Il campo 'main' specifica il file entry point del modulo, ritornato da require('nomePacchetto').","scenario","medium",null),
+Q("http.createServer() cosa crea?",["Un server HTTP","Connessione al database","Installa Express","TypeError"],0,"✓ http.createServer() crea un server HTTP. Il callback riceve req (richiesta) e res (risposta).","code","easy",
+`const http = require('http');
+const server = http.createServer((req, res) => {
+  res.end('Hello');
+});
+server.listen(3000);`),
+Q("Node.js: caratteristica principale?",["Multi-threaded","Single-threaded non-blocking I/O","Solo per API REST","Richiede database"],1,"✓ Node.js è single-threaded con non-blocking I/O. Usa un event loop per gestire operazioni asincrone senza bloccare il thread.","scenario","medium",null),
+Q("V8 engine cosa fa in Node.js?",["Gestisce il database","Esegue il codice JavaScript fuori dal browser","Gestisce la rete","È il framework web"],1,"✓ Il V8 engine (di Google Chrome) è usato da Node.js per eseguire JavaScript lato server, fuori dal browser.","scenario","easy",null)
+];
+
+// DOMAIN 3: TESTING (20 domande)
+const D3=[
+Q("Test asincrono senza await: problema?",["Nulla, è corretto","False positive — il test passa sempre","Manca describe()","expect è sbagliato"],1,"✓ Il test senza async/await non aspetta la Promise. Termina prima dell'assertion → false positive (passa sempre).","tricky","hard",
+`test('async', () => {
+  fetchData().then(data => {
+    expect(data).toBeDefined(); // mai eseguito!
+  });
+});`),
+Q("Come correggere il test asincrono?",["Aggiungere describe()","Usare async/await","Usare toBeAsync()","Non è necessario"],1,"✓ Rendere il test async e usare await: il test aspetta il completamento della Promise prima delle assertions.","code","hard",
+`test('async', async () => {
+  const data = await fetchData();
+  expect(data).toBeDefined();
+});`),
+Q("toBe() vs toEqual()?",["Sono identici","toBe usa ===; toEqual usa deep comparison","toEqual usa ===; toBe usa deep","toBe è più lento"],1,"✓ toBe() usa === (reference equality). toEqual() fa deep comparison. Per oggetti/array usare sempre toEqual().","scenario","medium",null),
+Q("Quale test FALLISCE?",["expect(5).toBe(5)","expect({a:1}).toBe({a:1})","expect('hi').toEqual('hi')","expect([1]).toHaveLength(1)"],1,"✓ expect({a:1}).toBe({a:1}) fallisce. toBe usa ===. Due oggetti {} !== {} (reference diversa). Usare toEqual().","tricky","hard",null),
+Q("jest.mock() cosa fa?",["Sostituisce modulo con versione mock","Importa in test mode","Disabilita il modulo","TypeError"],0,"✓ jest.mock('./api') sostituisce il modulo reale con mock automatico. Tutti i metodi diventano jest.fn().","code","medium",
+`jest.mock('./api');
+const api = require('./api');
+test('test', () => {
+  api.getData.mockReturnValue('mocked');
+});`),
+Q("beforeEach() cosa fa?",["Esegue prima di ogni test","Esegue una volta prima di tutti","Resetta i mock","Identico a beforeAll()"],0,"✓ beforeEach() esegue una funzione prima di OGNI singolo test nel suo scope.","scenario","easy",null),
+Q("expect.assertions(2) cosa verifica?",["Esattamente 2 assertion vengono eseguite","Limita il test a 2 expect","Fa passare se ci sono almeno 2","TypeError"],0,"✓ expect.assertions(n) verifica che esattamente n assertion vengano eseguite. Utile in test asincroni.","code","medium",
+`test('async', async () => {
+  expect.assertions(1);
+  const data = await fetchData();
+  expect(data).toBeDefined();
+});`),
+Q("toThrow() come si usa?",["expect(fn()).toThrow()","expect(() => fn()).toThrow()","expect(fn).toThrow()","Tutte e tre"],1,"✓ toThrow() richiede di wrappare la funzione: expect(() => divide(1,0)).toThrow(TypeError). Serve una funzione da chiamare.","code","medium",
+`function divide(a, b) {
+  if (b === 0) throw new TypeError('Division by zero');
+  return a / b;
+}
+test('throws', () => {
+  expect(() => divide(1, 0)).toThrow(TypeError);
+});`),
+Q("Black-box vs white-box testing?",["Sono identici","Black-box testa funzionalità; white-box testa struttura interna","White-box per API; black-box per UI","Nessuna differenza pratica"],1,"✓ Black-box: il tester non conosce l'implementazione, testa input/output. White-box: conosce il codice e testa la logica.","scenario","medium",null),
+Q("False positive in testing?",["Test passa ma il codice è sbagliato","Test fallisce ma il codice è corretto","Il test è lento","Il test non è eseguito"],0,"✓ False positive: il test è verde ma il codice contiene un bug. Spesso causato da test mal progettati.","scenario","medium",null),
+Q("afterEach() cosa fa?",["Esegue dopo ogni test","Esegue una volta dopo tutti","Pulisce i mock","Identico a afterAll()"],0,"✓ afterEach() esegue dopo OGNI singolo test. Utile per cleanup.","scenario","easy",null),
+Q("toContain() matcher per?",["Verifica un oggetto","Verifica che array/stringa contenga un elemento","Verifica riferimento","Verifica profondità"],1,"✓ toContain(item) verifica che un array o stringa contenga l'elemento/sottostringa specificata.","scenario","easy",null),
+Q("Cosa c'è di sbagliato?",["Usa toBe per oggetti invece di toEqual","Il test è corretto","Manca describe","expect è sbagliato"],0,"✓ toBe() usa === (reference). Due oggetti {} !== {} anche con stesse proprietà. Usare toEqual() per deep comparison.","tricky","hard",
+`test('objects', () => {
+  expect({ a: 1 }).toBe({ a: 1 });
+  // FALLISCE!
+});`),
+Q("jest.fn() cosa crea?",["Una mock function tracciabile","Una funzione asincrona","Sostituisce require()","Un fake timer"],0,"✓ jest.fn() crea una mock function che traccia le chiamate, gli argomenti e i valori ritornati.","scenario","medium",null),
+Q("mockResolvedValue() cosa fa?",["Configura mock per risolvere con il valore dato","Configura mock per essere rifiutato","Crea nuova Promise","TypeError"],0,"✓ mockResolvedValue(value) configura un jest.fn() per ritornare Promise.resolve(value). Per mockare funzioni async.","scenario","medium",null),
+Q("Test inefficace: cosa manca?",["Testa solo caso happy path; mancano casi edge","Il test è perfetto","Manca async/await","expect è sbagliato"],0,"✓ Un test efficace copre edge cases: valori null, undefined, stringhe vuote, numeri negativi, tipi sbagliati.","tricky","hard",
+`test('add', () => {
+  expect(add(2, 3)).toBe(5);
+  // Mancano: add(0,0), add(-1,1), add(undefined,1)...
+});`),
+Q("describe() in Jest cosa fa?",["Raggruppa test correlati","Crea un singolo test case","Identico a test()","Configura Jest"],0,"✓ describe('nome', callback) raggruppa test correlati. Permette di condividere beforeEach/afterEach.","scenario","easy",null),
+Q("Ambienti test supportati da Jest?",["Solo Node.js","Solo browser","Node.js, jsdom e altri","Solo testing asincrono"],2,"✓ Jest supporta: node (default), jsdom (simula browser), e altri configurabili in jest.config.js.","scenario","medium",null),
+Q("False negative in testing?",["Test passa ma codice sbagliato","Test fallisce ma il codice è corretto","Il test lancia TypeError","Il test non termina"],1,"✓ False negative: il test fallisce (rosso) ma il codice funziona correttamente. Spesso causato da un test troppo rigido.","scenario","medium",null),
+Q("spyOn() cosa fa in Jest?",["Crea un mock da zero","Spia e facoltativamente sostituisce un metodo esistente","Identico a jest.fn()","TypeError"],1,"✓ jest.spyOn(obj, 'method') crea uno spy sul metodo esistente, permettendo di monitorarlo e opzionalmente sostituirlo.","scenario","hard",null)
+];
+
+// ──────────────────────────────────────────────────────────────
+const ALL=[D0,D1,D2,D3];
+const DNAMES=["🐛 Debugging & Error Handling","⏱ Async Programming","🖥 Node.js","🧪 Testing"];
+const DPCTS=["7%","13%","8%","7%"];
+let curD=0, mode='study';
+let gT=0, gC=0;
+const ans={};
+const wrongs=[];
+
+function hl(code){
+  return code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\b(const|let|var|function|return|if|else|for|while|class|extends|new|this|import|export|default|async|await|try|catch|finally|throw|typeof|instanceof|of|in|null|undefined|true|false|super|static|get|set|yield|from)\b/g,'<span class="kw">$1</span>')
+    .replace(/(['"`])((?:\\.|(?!\1).)*)\1/g,'<span class="st">$1$2$1</span>')
+    .replace(/\b(\d+\.?\d*n?)\b/g,'<span class="nm">$1</span>')
+    .replace(/(\/\/[^\n]*)/g,'<span class="cm">$1</span>')
+    .replace(/\b([A-Z][a-zA-Z0-9]*)\b(?=\s*[({])/g,'<span class="ob">$1</span>')
+    .replace(/\b([a-z_$][a-zA-Z0-9_$]*)\s*(?=\()/g,'<span class="fn">$1</span>');
+}
+
+function showD(d){
+  curD=d;
+  document.querySelectorAll('.db').forEach((b,i)=>b.classList.toggle('active',i===d));
+  renderD();
+}
+
+function renderD(){
+  const d=curD,qs=ALL[d];
+  document.getElementById('dHeader').innerHTML=`<div class="dh"><div class="dh-tag">${String(d+4).padStart(2,'0')} · ${DPCTS[d]} dell'esame</div><div class="dh-title">${DNAMES[d]}</div><div class="dh-meta"><span>${qs.length} domande</span><span>🟢 facili · 🟡 medie · 🔴 difficili</span></div></div>`;
+  const answered=qs.filter((_,i)=>ans[`d${d}q${i}`]).length;
+  const correct=qs.filter((_,i)=>ans[`d${d}q${i}`]?.correct).length;
+  const pct=qs.length?Math.round(answered/qs.length*100):0;
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pTxt').textContent=`${answered}/${qs.length}`;
+  document.getElementById('pScore').textContent=answered?`${Math.round(correct/answered*100)}%`:'—';
+  updateDBar(d,answered,qs.length);
+  const sp=document.getElementById('scoreP');
+  if(answered===qs.length&&qs.length>0){
+    sp.classList.add('show');
+    document.getElementById('sBig').textContent=`${correct}/${qs.length}`;
+    const p2=Math.round(correct/qs.length*100);
+    const bars=document.getElementById('sBars');
+    bars.innerHTML='';
+    for(let i=0;i<10;i++){const s=document.createElement('div');s.className='sseg'+(i<Math.round(p2/10)?' lit':'');bars.appendChild(s);}
+    document.getElementById('sMsg').textContent=p2>=80?'🏆 Ottimo!':p2>=65?'✓ Sufficiente.':'⚡ Rivedi la teoria.';
+    sp.scrollIntoView({behavior:'smooth',block:'start'});
+  } else sp.classList.remove('show');
+  const list=document.getElementById('qList');
+  list.innerHTML='';
+  qs.forEach((q,i)=>list.appendChild(buildCard(q,i,`d${d}q${i}`,ans[`d${d}q${i}`])));
+}
+
+function updateDBar(d,answered,total){
+  const bar=document.getElementById(`dp${d}`);
+  if(!bar)return;
+  bar.innerHTML='';
+  const segs=Math.min(total,15);
+  for(let i=0;i<segs;i++){
+    const s=document.createElement('div');
+    s.className='dseg'+(i<Math.round(answered/total*segs)?' lit':'');
+    bar.appendChild(s);
+  }
+}
+
+function buildCard(q,i,key,state){
+  const card=document.createElement('div');
+  card.className='qcard'+(state?(state.correct?' c':' w'):'');
+  const diffEmoji={easy:'🟢',medium:'🟡',hard:'🔴'};
+  const tagClass={code:'code',tricky:'tricky',scenario:'scenario'};
+  const tagLabel={code:'⟨/⟩ codice',tricky:'⚠ tricky',scenario:'💼 scenario'};
+  card.innerHTML=`<div class="qhdr"><span class="qnum">Q${String(i+1).padStart(3,'0')}</span>${q.tag?`<span class="qtag ${tagClass[q.tag]}">${tagLabel[q.tag]}</span>`:''}<span class="qdiff">${diffEmoji[q.diff]||'🟡'}</span></div><div class="qbody"><div class="qtext">${q.q}</div>${q.code?`<div class="cblk"><pre>${hl(q.code)}</pre></div>`:''}<div class="opts" id="opts-${key}"></div><div class="fb" id="fb-${key}"></div></div>`;
+  const optsEl=card.querySelector(`#opts-${key}`);
+  const fbEl=card.querySelector(`#fb-${key}`);
+  q.o.forEach((opt,oi)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.textContent=`${String.fromCharCode(65+oi)}. ${opt}`;
+    if(state){
+      btn.disabled=true;
+      if(state.chosen===oi) btn.classList.add(state.correct?'c':'w');
+      else if(q.c.includes(oi)) btn.classList.add('rv');
+    } else {
+      btn.onclick=()=>doAnswer(key,q,i,oi,optsEl,fbEl,card);
+    }
+    optsEl.appendChild(btn);
+  });
+  if(state){
+    fbEl.className='fb show '+(state.correct?'ok':'ko');
+    fbEl.textContent=(state.correct?'✓ ':'✗ ')+q.fb;
+  }
+  return card;
+}
+
+function doAnswer(key,q,i,chosen,optsEl,fbEl,card){
+  const correct=q.c.includes(chosen);
+  ans[key]={correct,chosen};
+  if(correct) gC++; else wrongs.push({d:curD,i,q});
+  gT++;
+  optsEl.querySelectorAll('.opt').forEach((b,oi)=>{
+    b.disabled=true;
+    if(oi===chosen) b.classList.add(correct?'c':'w');
+    else if(q.c.includes(oi)) b.classList.add('rv');
+  });
+  fbEl.className='fb show '+(correct?'ok':'ko');
+  fbEl.textContent=(correct?'✓ ':'✗ ')+q.fb;
+  card.className='qcard '+(correct?'c':'w');
+  updateGlobal();
+  const d=curD,qs=ALL[d];
+  const answered=qs.filter((_,j)=>ans[`d${d}q${j}`]).length;
+  const cr=qs.filter((_,j)=>ans[`d${d}q${j}`]?.correct).length;
+  document.getElementById('pFill').style.width=Math.round(answered/qs.length*100)+'%';
+  document.getElementById('pTxt').textContent=`${answered}/${qs.length}`;
+  document.getElementById('pScore').textContent=`${Math.round(cr/answered*100)}%`;
+  updateDBar(d,answered,qs.length);
+  if(answered===qs.length){
+    const sp=document.getElementById('scoreP');
+    sp.classList.add('show');
+    document.getElementById('sBig').textContent=`${cr}/${qs.length}`;
+    const p2=Math.round(cr/qs.length*100);
+    const bars=document.getElementById('sBars');
+    bars.innerHTML='';
+    for(let j=0;j<10;j++){const s=document.createElement('div');s.className='sseg'+(j<Math.round(p2/10)?' lit':'');bars.appendChild(s);}
+    document.getElementById('sMsg').textContent=p2>=80?'🏆 Ottimo!':p2>=65?'✓ Sufficiente.':'⚡ Rivedi la teoria.';
+    sp.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+function updateGlobal(){
+  document.getElementById('gT').textContent=gT;
+  document.getElementById('gC').textContent=gC;
+  const p=gT?Math.round(gC/gT*100):0;
+  document.getElementById('gP').textContent=gT?(p+'%'):'—';
+  document.getElementById('gP').style.color=p>=65?'var(--green)':'var(--red)';
+}
+
+function setMode(m){
+  mode=m;
+  document.getElementById('mS').classList.toggle('active',m==='study');
+}
+
+function showWrong(){
+  const list=document.getElementById('qList');
+  document.getElementById('dHeader').innerHTML=`<div class="dh"><div class="dh-tag">🔁 RIPASSO</div><div class="dh-title">Domande Sbagliate</div><div class="dh-meta"><span>${wrongs.length} da ripassare</span></div></div>`;
+  document.getElementById('scoreP').classList.remove('show');
+  list.innerHTML='';
+  if(!wrongs.length){list.innerHTML='<div style="padding:3rem;text-align:center;color:var(--muted);font-size:.85rem">Nessuna domanda sbagliata! 🎉</div>';return;}
+  wrongs.forEach(({d,i,q},j)=>list.appendChild(buildCard(q,j,`wrong${j}`,null)));
+}
+
+function resetD(){
+  const d=curD,qs=ALL[d];
+  qs.forEach((_,i)=>delete ans[`d${d}q${i}`]);
+  renderD();
+}
+
+showD(0);
+</script>
+</body>
+</html>
