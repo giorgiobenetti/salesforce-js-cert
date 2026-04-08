@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce JavaScript Developer Certification — Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ee;
+  --bg2: #edeae4;
+  --bg3: #e4e0d8;
+  --surface: #ffffff;
+  --border: #d6d0c8;
+  --border2: #c4bdb2;
+  --text: #1a1714;
+  --text2: #3d3830;
+  --muted: #7a7268;
+  --muted2: #9e9488;
+  --accent: #2d5fa8;
+  --accent-light: #e8eef8;
+  --accent2: #b85c2a;
+  --accent2-light: #f7ede5;
+  --accent3: #2a7a4f;
+  --accent3-light: #e5f3ec;
+  --shadow: 0 2px 12px rgba(30,24,16,.08);
+  --shadow-lg: 0 8px 32px rgba(30,24,16,.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.logo-badge {
+  background: var(--accent);
+  color: #fff;
+  font-family: 'DM Mono', monospace;
+  font-size: .65rem;
+  font-weight: 500;
+  padding: .3rem .65rem;
+  border-radius: 4px;
+  letter-spacing: .04em;
+}
+.logo-text {
+  font-family: 'Lora', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.logo-text span { color: var(--muted); font-weight: 400; }
+.header-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: .65rem;
+  color: var(--muted);
+  display: flex;
+  gap: 1.5rem;
+}
+.header-meta strong { color: var(--accent); }
+
+/* ── HERO ── */
+.hero {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 4rem 2rem 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+}
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: .75rem;
+}
+.hero h1 {
+  font-family: 'Lora', serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: .75rem;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 520px;
+  margin: 0 auto 2rem;
+  font-weight: 300;
+}
+.hero-chips {
+  display: flex;
+  gap: .5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.chip {
+  font-family: 'DM Mono', monospace;
+  font-size: .65rem;
+  padding: .3rem .75rem;
+  border-radius: 100px;
+  border: 1px solid var(--border2);
+  background: var(--bg2);
+  color: var(--muted);
+}
+
+/* ── EXAM INFO BAR ── */
+.exam-bar {
+  background: var(--accent-light);
+  border-bottom: 1px solid #c8d8ee;
+  padding: .9rem 2rem;
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.exam-stat {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .82rem;
+  color: var(--text2);
+}
+.exam-stat .label {
+  font-family: 'DM Mono', monospace;
+  font-size: .62rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.exam-stat .value {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ── MAIN CONTENT ── */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+}
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: 'Lora', serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: .35rem;
+}
+.section-sub {
+  font-size: .88rem;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+
+/* ── MAIN CARDS ── */
+.main-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 3rem;
+}
+
+.main-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.8rem;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: all .2s;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.main-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.main-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border2);
+}
+.main-card:hover::before { opacity: 1; }
+.main-card.blue::before { background: var(--accent); }
+.main-card.orange::before { background: var(--accent2); }
+.main-card.green::before { background: var(--accent3); }
+
+.card-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+.card-label {
+  font-family: 'DM Mono', monospace;
+  font-size: .6rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin-bottom: .15rem;
+}
+.card-title {
+  font-family: 'Lora', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+}
+.card-desc {
+  font-size: .85rem;
+  color: var(--muted);
+  line-height: 1.55;
+  flex: 1;
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-top: .25rem;
+}
+.tag {
+  font-family: 'DM Mono', monospace;
+  font-size: .6rem;
+  padding: .2rem .55rem;
+  border-radius: 3px;
+  font-weight: 500;
+}
+.tag.blue { background: var(--accent-light); color: var(--accent); }
+.tag.orange { background: var(--accent2-light); color: var(--accent2); }
+.tag.green { background: var(--accent3-light); color: var(--accent3); }
+.tag.gray { background: var(--bg2); color: var(--muted); }
+
+.card-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+.cta-text {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.main-card.orange .cta-text { color: var(--accent2); }
+.main-card.green .cta-text { color: var(--accent3); }
+.cta-arrow {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .9rem;
+  transition: all .2s;
+}
+.main-card.blue .cta-arrow { background: var(--accent-light); color: var(--accent); }
+.main-card.orange .cta-arrow { background: var(--accent2-light); color: var(--accent2); }
+.main-card.green .cta-arrow { background: var(--accent3-light); color: var(--accent3); }
+.main-card:hover .cta-arrow { transform: translateX(3px); }
+
+/* ── DOMAINS GRID ── */
+.domains-section { margin-bottom: 3rem; }
+.domains-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: .75rem;
+}
+.domain-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all .15s;
+}
+.domain-card:hover {
+  border-color: var(--border2);
+  background: var(--bg2);
+}
+.domain-icon {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--bg2);
+}
+.domain-info { flex: 1; min-width: 0; }
+.domain-name {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: .1rem;
+}
+.domain-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: .62rem;
+  color: var(--muted);
+}
+.domain-bar-wrap {
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  margin-top: .4rem;
+  overflow: hidden;
+}
+.domain-bar {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ── TIPS SECTION ── */
+.tips-section { margin-bottom: 3rem; }
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: .75rem;
+}
+.tip-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+}
+.tip-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: .05rem;
+}
+.tip-title {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: .2rem;
+}
+.tip-text {
+  font-size: .78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── PROGRESS NOTE ── */
+.note-box {
+  background: var(--accent-light);
+  border: 1px solid #c8d8ee;
+  border-radius: 8px;
+  padding: 1.1rem 1.3rem;
+  display: flex;
+  gap: .8rem;
+  align-items: flex-start;
+  margin-bottom: 3rem;
+}
+.note-box p {
+  font-size: .85rem;
+  color: var(--text2);
+  line-height: 1.55;
+}
+.note-box strong { color: var(--accent); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  text-align: center;
+  font-size: .78rem;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.main-card { animation: fadeUp .4s ease both; }
+.main-card:nth-child(1) { animation-delay: .05s; }
+.main-card:nth-child(2) { animation-delay: .1s; }
+.main-card:nth-child(3) { animation-delay: .15s; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  header { flex-direction: column; gap: .6rem; text-align: center; }
+  .hero { padding: 2.5rem 1.2rem 2rem; }
+  .exam-bar { gap: 1rem; }
+  .container { padding: 2rem 1.2rem 4rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">
+    <span class="logo-badge">SF CERT</span>
+    <span class="logo-text">JavaScript Developer I <span>/ Studio</span></span>
+  </div>
+  <div class="header-meta">
+    <span>Passing score: <strong>65%</strong></span>
+    <span>Durata: <strong>105 min</strong></span>
+    <span>Domande: <strong>60</strong></span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">Salesforce Certified JavaScript Developer I</div>
+  <h1>Preparati all'esame<br>con <em>lezioni e quiz</em> completi</h1>
+  <p class="hero-sub">Teoria estratta dai materiali FocusOnForce, 189 domande di pratica con focus sull'analisi del codice.</p>
+  <div class="hero-chips">
+    <span class="chip">📚 7 domini</span>
+    <span class="chip">189 domande</span>
+    <span class="chip">⟨/⟩ Analisi del codice</span>
+    <span class="chip">⚠ Trappole da esame</span>
+    <span class="chip">💼 Scenari reali</span>
+    <span class="chip">🔁 Ripasso errori</span>
+  </div>
+</div>
+
+<div class="exam-bar">
+  <div class="exam-stat">
+    <span class="label">Registro</span>
+    <span class="value">US$200</span>
+  </div>
+  <div class="exam-stat">
+    <span class="label">Ritentativo</span>
+    <span class="value">US$100</span>
+  </div>
+  <div class="exam-stat">
+    <span class="label">Passing score</span>
+    <span class="value">65%</span>
+  </div>
+  <div class="exam-stat">
+    <span class="label">Durata</span>
+    <span class="value">105 minuti</span>
+  </div>
+  <div class="exam-stat">
+    <span class="label">Versione</span>
+    <span class="value">Summer '22</span>
+  </div>
+  <div class="exam-stat">
+    <span class="label">Prerequisiti</span>
+    <span class="value">Nessuno</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- MAIN NAVIGATION -->
+  <div class="section-title">Da dove iniziare</div>
+  <p class="section-sub">Studia prima la teoria, poi mettiti alla prova con i quiz.</p>
+
+  <div class="main-cards">
+
+    <a class="main-card blue" href="salesforce-js-lezioni-complete.html">
+      <div class="card-icon">📚</div>
+      <div>
+        <div class="card-label">Passo 1 — Teoria</div>
+        <div class="card-title">Corso Completo</div>
+      </div>
+      <div class="card-desc">
+        Tutte e 7 le aree dell'esame spiegate con chiarezza: variabili, funzioni, classi, moduli, decoratori, scope, eventi, DOM, async, Node.js, testing.
+      </div>
+      <div class="card-tags">
+        <span class="tag blue">7 moduli</span>
+        <span class="tag gray">Esempi commentati</span>
+        <span class="tag gray">Tabelle riassuntive</span>
+        <span class="tag gray">Trappole da esame</span>
+      </div>
+      <div class="card-cta">
+        <span class="cta-text">Apri le lezioni</span>
+        <span class="cta-arrow">→</span>
+      </div>
+    </a>
+
+    <a class="main-card orange" href="salesforce-js-quiz-parte1.html">
+      <div class="card-icon">⟨/⟩</div>
+      <div>
+        <div class="card-label">Passo 2 — Pratica</div>
+        <div class="card-title">Quiz Parte 1</div>
+      </div>
+      <div class="card-desc">
+        99 domande su Variables &amp; Types, Objects/Functions/Classes e Browser &amp; Events. Feedback immediato e dettagliato per ogni risposta.
+      </div>
+      <div class="card-tags">
+        <span class="tag orange">99 domande</span>
+        <span class="tag gray">📦 Variables</span>
+        <span class="tag gray">⚙️ Objects</span>
+        <span class="tag gray">🌐 Browser</span>
+      </div>
+      <div class="card-cta">
+        <span class="cta-text">Inizia il quiz</span>
+        <span class="cta-arrow">→</span>
+      </div>
+    </a>
+
+    <a class="main-card green" href="salesforce-js-quiz-parte2.html">
+      <div class="card-icon">🧠</div>
+      <div>
+        <div class="card-label">Passo 3 — Pratica</div>
+        <div class="card-title">Quiz Parte 2</div>
+      </div>
+      <div class="card-desc">
+        90 domande su Debugging, Async Programming, Node.js e Testing. Include i topic più complessi come event loop e Promise combinators.
+      </div>
+      <div class="card-tags">
+        <span class="tag green">90 domande</span>
+        <span class="tag gray">🐛 Debugging</span>
+        <span class="tag gray">⏱ Async</span>
+        <span class="tag gray">🖥 Node.js</span>
+      </div>
+      <div class="card-cta">
+        <span class="cta-text">Inizia il quiz</span>
+        <span class="cta-arrow">→</span>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- NOTE -->
+  <div class="note-box">
+    <span style="font-size:1.1rem;flex-shrink:0">💡</span>
+    <p>I quiz hanno tre modalità: <strong>Studio</strong> (feedback immediato dopo ogni risposta), <strong>Esame simulato</strong> (timer 105 minuti, simula le condizioni reali) e <strong>Ripasso sbagliate</strong> (ripassi solo le domande in cui hai sbagliato). Ogni domanda ha un'etichetta di difficoltà 🟢🟡🔴 e il tipo ⟨/⟩ codice · ⚠ tricky · 💼 scenario.</p>
+  </div>
+
+  <!-- DOMAINS GRID -->
+  <div class="domains-section">
+    <div class="section-title">I 7 domini dell'esame</div>
+    <p class="section-sub">Distribuzione ufficiale delle domande — 60 totali.</p>
+    <div class="domains-grid">
+      <div class="domain-card">
+        <div class="domain-icon">📦</div>
+        <div class="domain-info">
+          <div class="domain-name">Variables, Types &amp; Collections</div>
+          <div class="domain-pct">23% — ~14 domande</div>
+          <div class="domain-bar-wrap"><div class="domain-bar" style="width:23%;background:var(--accent)"></div></div>
+        </div>
+      </div>
+      <div class="domain-card">
+        <div class="domain-icon">⚙️</div>
+        <div class="domain-info">
+          <div class="domain-name">Objects, Functions &amp; Classes</div>
+          <div class="domain-pct">25% — ~15 domande</div>
+          <div class="domain-bar-wrap"><div class="domain-bar" style="width:25%;background:#7c52c8"></div></div>
+        </div>
+      </div>
+      <div class="domain-card">
+        <div class="domain-icon">🌐</div>
+        <div class="domain-info">
+          <div class="domain-name">Browser &amp; Events</div>
+          <div class="domain-pct">17% — ~10 domande</div>
+          <div class="domain-bar-wrap"><div class="domain-bar" style="width:17%;background:var(--accent3)"></div></div>
+        </div>
+      </div>
+      <div class="domain-card">
+        <div class="domain-icon">🐛</div>
+        <div class="domain-info">
+          <div class="domain-name">Debugging &amp; Error Handling</div>
+          <div class="domain-pct">7% — ~4 domande</div>
+          <div class="domain-bar-wrap"><div class="domain-bar" style="width:7%;background:#c84a4a"></div></div>
+        </div>
+      </div>
+      <div class="domain-card">
+        <div class="domain-icon">⏱</div>
+        <div class="domain-info">
+          <div class="domain-name">Asynchronous Programming</div>
+          <div class="domain-pct">13% — ~8 domande</div>
+          <div class="domain-bar-wrap"><div class="domain-bar" style="width:13%;background:var(--accent2)"></div></div>
+        </div>
+      </div>
+      <div class="domain-card">
+        <div class="domain-icon">🖥</div>
+        <div class="domain-info">
+          <div class="domain-name">Server Side JavaScript (Node.js)</div>
+          <div class="domain-pct">8% — ~5 domande</div>
+          <div class="domain-bar-wrap"><div class="domain-bar" style="width:8%;background:#2a9a6a"></div></div>
+        </div>
+      </div>
+      <div class="domain-card">
+        <div class="domain-icon">🧪</div>
+        <div class="domain-info">
+          <div class="domain-name">Testing</div>
+          <div class="domain-pct">7% — ~4 domande</div>
+          <div class="domain-bar-wrap"><div class="domain-bar" style="width:7%;background:#b07a2a"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips-section">
+    <div class="section-title">Consigli per l'esame</div>
+    <p class="section-sub">Quello che devi sapere prima di sederti al test.</p>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <span class="tip-icon">🎯</span>
+        <div>
+          <div class="tip-title">Soglia di passaggio: 65%</div>
+          <div class="tip-text">Devi rispondere correttamente ad almeno 39 domande su 60. Fino a 5 domande non vengono conteggiate nel punteggio.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">⟨/⟩</span>
+        <div>
+          <div class="tip-title">Analisi del codice è cruciale</div>
+          <div class="tip-text">La maggior parte delle domande mostra un blocco di codice e chiede l'output. Allena la lettura del codice riga per riga.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">⚠</span>
+        <div>
+          <div class="tip-title">Trappole classiche da conoscere</div>
+          <div class="tip-text">var hoisting, var vs let in loop con closure, typeof null, NaN !== NaN, sort() senza comparator, == vs ===.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">📋</span>
+        <div>
+          <div class="tip-title">Nessun materiale di riferimento</div>
+          <div class="tip-text">L'esame non permette l'uso di documentazione online o cartacea. Devi memorizzare i concetti chiave.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">⏱</span>
+        <div>
+          <div class="tip-title">Gestisci il tempo: ~1.75 min/domanda</div>
+          <div class="tip-text">105 minuti per 60 domande. Non bloccarti su una domanda difficile — marcala e torna dopo.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">🔁</span>
+        <div>
+          <div class="tip-title">Usa la modalità "Sbagliate"</div>
+          <div class="tip-text">Dopo aver completato un quiz, usa la modalità ripasso per ripassare solo le domande in cui hai sbagliato. Ripeti finché non arrivi al 100%.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Materiale basato su FocusOnForce · Salesforce Certified JavaScript Developer I · Summer '22
+</footer>
+
+</body>
+</html>
